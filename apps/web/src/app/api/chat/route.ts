@@ -172,20 +172,22 @@ export async function POST(req: Request) {
   }
 
   // 5. Retrieve conversation history
-  const historyRows = await db
-    .select({ role: messages.role, content: messages.content })
-    .from(messages)
-    .where(eq(messages.conversationId, convId))
-    .orderBy(asc(messages.createdAt))
-    .all();
+  const historyRows = await db.query.messages.findMany({
+    where: eq(messages.conversationId, convId),
+    orderBy: asc(messages.createdAt),
+    columns: {
+      role: true,
+      content: true,
+    }
+  });
 
   // Convert to ChatMessage[] — only include user/assistant messages, skip the last user message (it's the current one)
   const history: ChatMessage[] = historyRows
-    .filter((m) => m.role === "user" || m.role === "assistant")
+    .filter((m: any) => m.role === "user" || m.role === "assistant")
     .slice(0, -1) // Remove the message we just inserted
-    .map((m) => ({
+    .map((m: any) => ({
       role: m.role as "user" | "assistant",
-      content: m.content,
+      content: m.content as string,
     }));
 
   // 6. Process with the agent (STREAMING)

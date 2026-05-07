@@ -17,17 +17,18 @@ export async function runGapDetection() {
 
   // 1. Detección por Errores Recurrentes en Action Logs
   // Buscamos errores que mencionen skills no encontradas o fallos de ejecución repetitivos.
-  const errorPatterns = await db
-    .select({
-      endpoint: actionLogs.endpoint,
-      errorMsg: sql<string>`GROUP_CONCAT(${actionLogs.result})`,
-      occurrences: count()
-    })
-    .from(actionLogs)
-    .where(and(eq(actionLogs.status, "error"), gte(actionLogs.createdAt, oneWeekAgo)))
-    .groupBy(actionLogs.endpoint)
-    .having(sql`count(*) >= 3`)
-    .all();
+    const errorPatternsQuery = db
+      .select({
+        endpoint: actionLogs.endpoint,
+        errorMsg: sql<string>`GROUP_CONCAT(${actionLogs.result})`,
+        occurrences: count()
+      })
+      .from(actionLogs)
+      .where(and(eq(actionLogs.status, "error"), gte(actionLogs.createdAt, oneWeekAgo)))
+      .groupBy(actionLogs.endpoint)
+      .having(sql`count(*) >= 3`);
+
+    const errorPatterns = await ('all' in errorPatternsQuery ? (errorPatternsQuery as any).all() : errorPatternsQuery);
 
   for (const p of errorPatterns) {
     // Si el error parece ser por falta de una capacidad
@@ -52,18 +53,19 @@ export async function runGapDetection() {
   // 2. Detección por Conversaciones sin Tool Calls (Silencios de IA)
   // Conversaciones largas (>6 mensajes) donde el agente no usó ninguna tool.
   // Esto sugiere que el usuario pedía algo y el agente solo "charló" porque no tenía herramientas.
-  const candidateConvs = await db
-    .select({
-      id: conversations.id,
-      title: conversations.title,
-      locationId: conversations.locationId
-    })
-    .from(conversations)
-    .innerJoin(messages, eq(conversations.id, messages.conversationId))
-    .where(gte(conversations.createdAt, oneWeekAgo))
-    .groupBy(conversations.id)
-    .having(sql`count(*) > 6`)
-    .all();
+    const candidateConvsQuery = db
+      .select({
+        id: conversations.id,
+        title: conversations.title,
+        locationId: conversations.locationId
+      })
+      .from(conversations)
+      .innerJoin(messages, eq(conversations.id, messages.conversationId))
+      .where(gte(conversations.createdAt, oneWeekAgo))
+      .groupBy(conversations.id)
+      .having(sql`count(*) > 6`);
+
+    const candidateConvs = await ('all' in candidateConvsQuery ? (candidateConvsQuery as any).all() : candidateConvsQuery);
 
   const generateFn = makeGeminiGenerator();
 
@@ -71,22 +73,20 @@ export async function runGapDetection() {
     results.conversationsAnalyzed++;
     
     // Verificar si tuvo action logs de tipo API_CALL o TOOL_EXEC
-    const logs = await db
-      .select()
-      .from(actionLogs)
-      .where(and(eq(actionLogs.conversationId, conv.id), notInArray(actionLogs.type, ["LLM_THOUGHT", "SYSTEM"])))
-      .limit(1);
+    const logs = await db.query.actionLogs.findMany({
+      where: and(eq(actionLogs.conversationId, conv.id), notInArray(actionLogs.type, ["LLM_THOUGHT", "SYSTEM"])),
+      limit: 1
+    });
 
     if (logs.length === 0) {
       // Candidata perfecta: conversación larga sin uso de tools.
       // Usamos Gemini para analizar si faltó alguna capacidad.
-      const msgs = await db
-        .select()
-        .from(messages)
-        .where(eq(messages.conversationId, conv.id))
-        .orderBy(messages.createdAt);
+      const msgs = await db.query.messages.findMany({
+        where: eq(messages.conversationId, conv.id),
+        orderBy: messages.createdAt
+      });
 
-      const historyText = msgs.map(m => `${m.role}: ${m.content}`).join("\n");
+      const historyText = (msgs as any[]).map((m: any) => `${m.role}: ${m.content}`).join("\n");
       
       const prompt = `
 Analiza la siguiente conversación entre un usuario y un asistente de CRM GoHighLevel.

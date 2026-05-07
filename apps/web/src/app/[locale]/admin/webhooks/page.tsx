@@ -51,7 +51,7 @@ export default async function AdminWebhooksPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              events.map((event) => (
+              events.map((event: any) => (
                 <TableRow key={event.id}>
                   <TableCell className="font-medium">
                     {formatDistanceToNow(new Date(event.receivedAt), { addSuffix: true, locale: es })}

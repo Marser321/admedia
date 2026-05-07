@@ -149,15 +149,19 @@ function getLessonStore(): LessonStore {
   if (cachedLessonStore) return cachedLessonStore;
 
   const config = getConfig();
-  const driver = process.env.LESSON_STORE || "fts";
+  // Priorizar pgvector si POSTGRES_URL está presente, de lo contrario fts
+  const driver = process.env.LESSON_STORE || (process.env.POSTGRES_URL ? "pgvector" : "fts");
 
   if (driver === "pgvector" && process.env.POSTGRES_URL) {
     const firstKey = config.geminiApiKeys[0];
     if (!firstKey) {
-      // Sin Gemini no hay embeddings — caemos a FTS5 con warn
-      logger.warn("LESSON_STORE=pgvector without GEMINI_API_KEYS; falling back to FTS5");
-      cachedLessonStore = createFtsLessonStore(sqlite);
-      return cachedLessonStore;
+      // Sin Gemini no hay embeddings — caemos a FTS5 con warn si hay sqlite
+      logger.warn("LESSON_STORE=pgvector without GEMINI_API_KEYS; falling back to FTS5 if available");
+      if (sqlite) {
+        cachedLessonStore = createFtsLessonStore(sqlite);
+        return cachedLessonStore;
+      }
+      throw new Error("No GEMINI_API_KEYS provided for pgvector embeddings and SQLite not available for fallback.");
     }
     const embeddingProvider = createGeminiEmbeddingProvider(firstKey);
     cachedLessonStore = createPgVectorLessonStore({
@@ -166,6 +170,22 @@ function getLessonStore(): LessonStore {
     });
     logger.info({ driver: "pgvector" }, "Core bridge lesson store initialized");
   } else {
+    if (!sqlite) {
+      // Si estamos en modo Postgres y no hay sqlite, debemos forzar pgvector o fallar
+      if (process.env.POSTGRES_URL) {
+        logger.info("SQLite not available, trying pgvector fallback with POSTGRES_URL");
+        const firstKey = config.geminiApiKeys[0];
+        if (firstKey) {
+          const embeddingProvider = createGeminiEmbeddingProvider(firstKey);
+          cachedLessonStore = createPgVectorLessonStore({
+            connectionString: process.env.POSTGRES_URL,
+            embeddingProvider,
+          });
+          return cachedLessonStore;
+        }
+      }
+      throw new Error("SQLite not available for FTS lesson store and pgvector fallback failed.");
+    }
     cachedLessonStore = createFtsLessonStore(sqlite);
     logger.info({ driver: "fts5" }, "Core bridge lesson store initialized");
   }

@@ -33,7 +33,7 @@ export async function GET(req: Request) {
 
     if (effectiveLocationId) {
       // Filtered: show lessons for this locationId + cross-tenant lessons
-      allLessons = await db
+      const query = db
         .select({
           lesson: lessons,
           metric: autoLessonMetrics,
@@ -47,23 +47,25 @@ export async function GET(req: Request) {
             isNull(lessons.locationId),
           ),
         )
-        .orderBy(desc(lessons.createdAt))
-        .all();
+        .orderBy(desc(lessons.createdAt));
+      
+      allLessons = await ('all' in query ? (query as any).all() : query);
     } else {
       // Internal without filter: show all
-      allLessons = await db
+      const query = db
         .select({
           lesson: lessons,
           metric: autoLessonMetrics,
         })
         .from(lessons)
         .leftJoin(autoLessonMetrics, eq(lessons.sourceConversationId, autoLessonMetrics.conversationId))
-        .orderBy(desc(lessons.createdAt))
-        .all();
+        .orderBy(desc(lessons.createdAt));
+      
+      allLessons = await ('all' in query ? (query as any).all() : query);
     }
 
     // Parse JSON fields and flatten
-    const parsed = allLessons.map(({ lesson: l, metric: m }) => ({
+    const parsed = (allLessons as any[]).map(({ lesson: l, metric: m }: any) => ({
       ...l,
       stepsApplied: JSON.parse(l.stepsApplied || "[]"),
       skillsUsed: JSON.parse(l.skillsUsed || "[]"),
@@ -157,7 +159,7 @@ export async function POST(req: Request) {
         .where(eq(lessons.id, lessonId));
       
       // Si era auto-extraída, marcar en métricas
-      const lessonObj = await db.select().from(lessons).where(eq(lessons.id, lessonId)).get();
+      const lessonObj = await db.query.lessons.findFirst({ where: eq(lessons.id, lessonId) });
       if (lessonObj?.sourceConversationId) {
         await db.update(autoLessonMetrics)
           .set({ curatorAction: "rejected", curatedAt: new Date() })
@@ -173,7 +175,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
       
-      const lessonObj = await db.select().from(lessons).where(eq(lessons.id, lessonId)).get();
+      const lessonObj = await db.query.lessons.findFirst({ where: eq(lessons.id, lessonId) });
       if (lessonObj?.sourceConversationId) {
         await db.update(autoLessonMetrics)
           .set({ curatorAction: "wrong_trigger", curatedAt: new Date() })
@@ -190,7 +192,7 @@ export async function POST(req: Request) {
     if (action === "update" && lessonId && updates) {
       // Verify ownership for clients before updating
       if (session.role === "client") {
-        const existing = await db.select().from(lessons).where(eq(lessons.id, lessonId)).get();
+        const existing = await db.query.lessons.findFirst({ where: eq(lessons.id, lessonId) });
         if (existing) {
           validateLocationOwnership(session, existing.locationId);
         }

@@ -30,16 +30,13 @@ export async function GET(req: Request) {
     const now = new Date();
     const oneHourAgo = new Date(now.getTime() - 1000 * 60 * 60);
 
-    const candidates = await db
-      .select()
-      .from(conversations)
-      .where(
-        and(
-          isNull(conversations.lessonExtractedAt),
-          lt(conversations.lastMessageAt, oneHourAgo)
-        )
-      )
-      .limit(20); // Procesar en batches pequeños
+    const candidates = await db.query.conversations.findMany({
+      where: and(
+        isNull(conversations.lessonExtractedAt),
+        lt(conversations.lastMessageAt, oneHourAgo)
+      ),
+      limit: 20
+    });
 
     let processed = 0;
     let extracted = 0;
@@ -50,21 +47,21 @@ export async function GET(req: Request) {
     for (const conv of candidates) {
       try {
         // 3. Cargar historial
-        const msgs = await db
-          .select({
-            role: messages.role,
-            content: messages.content,
-            createdAt: messages.createdAt,
-            toolCalls: messages.toolCalls
-          })
-          .from(messages)
-          .where(eq(messages.conversationId, conv.id))
-          .orderBy(messages.createdAt);
+        const msgs = await db.query.messages.findMany({
+          where: eq(messages.conversationId, conv.id),
+          orderBy: messages.createdAt,
+          columns: {
+            role: true,
+            content: true,
+            createdAt: true,
+            toolCalls: true
+          }
+        });
 
         // 4. Heurística de cierre
         const signal = detectClose({
           lastMessageAt: conv.lastMessageAt || new Date(0),
-          messages: msgs.map(m => ({
+          messages: msgs.map((m: any) => ({
             role: m.role,
             content: m.content,
             createdAt: m.createdAt || new Date(),
@@ -83,7 +80,7 @@ export async function GET(req: Request) {
 
         // 5. Extracción de lección
         const result = await extractLesson({
-          conversationHistory: msgs.map(m => ({ role: m.role, content: m.content })),
+          conversationHistory: msgs.map((m: any) => ({ role: m.role, content: m.content })),
           generateFn
         });
 

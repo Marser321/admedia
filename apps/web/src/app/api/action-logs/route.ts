@@ -27,26 +27,14 @@ export async function GET(req: Request) {
 
     const effectiveLocationId = getEffectiveLocationId(session, requestedLocationId);
 
-    let logs;
-    if (effectiveLocationId) {
-      logs = await db
-        .select()
-        .from(actionLogs)
-        .where(eq(actionLogs.locationId, effectiveLocationId))
-        .orderBy(desc(actionLogs.createdAt))
-        .limit(limit)
-        .all();
-    } else {
-      logs = await db
-        .select()
-        .from(actionLogs)
-        .orderBy(desc(actionLogs.createdAt))
-        .limit(limit)
-        .all();
-    }
+    const logs = await db.query.actionLogs.findMany({
+      where: effectiveLocationId ? eq(actionLogs.locationId, effectiveLocationId) : undefined,
+      orderBy: desc(actionLogs.createdAt),
+      limit: limit,
+    });
 
     // Parse JSON fields
-    const parsed = logs.map((l) => ({
+    const parsed = logs.map((l: any) => ({
       ...l,
       params: l.params ? JSON.parse(l.params) : null,
       result: l.result ? JSON.parse(l.result) : null,

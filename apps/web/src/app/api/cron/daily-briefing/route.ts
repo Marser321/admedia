@@ -34,13 +34,14 @@ export async function GET(req: Request) {
   try {
     // 3. Get distinct locationIds with at least one user
     //    (clientes tienen su locationId en users.locationId)
-    const locationRows = await db
+    const query = db
       .selectDistinct({ locationId: users.locationId })
       .from(users)
-      .where(sql`${users.locationId} IS NOT NULL`)
-      .all();
+      .where(sql`${users.locationId} IS NOT NULL`);
 
-    const locationIds = locationRows.map((r) => r.locationId).filter((x): x is string => !!x);
+    const locationRows = await ('all' in query ? (query as any).all() : query);
+
+    const locationIds = (locationRows as any[]).map((r: any) => r.locationId).filter((x): x is string => !!x);
 
     if (locationIds.length === 0) {
       return NextResponse.json({
@@ -65,12 +66,13 @@ export async function GET(req: Request) {
     for (const locationId of locationIds) {
       try {
         // Find any user of this location to attribute the conversation to
-        const userRow = await db
+        const userQuery = db
           .select({ id: users.id })
           .from(users)
           .where(sql`${users.locationId} = ${locationId}`)
-          .limit(1)
-          .get();
+          .limit(1);
+
+        const userRow = await ('get' in userQuery ? (userQuery as any).get() : (await userQuery)[0]);
 
         if (!userRow) {
           results.push({ locationId, status: "skipped", error: "Sin usuario asociado" });

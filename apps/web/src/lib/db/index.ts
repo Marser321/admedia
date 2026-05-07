@@ -1,5 +1,7 @@
-import { drizzle } from "drizzle-orm/better-sqlite3";
+import { drizzle as drizzleSqlite } from "drizzle-orm/better-sqlite3";
+import { drizzle as drizzlePg } from "drizzle-orm/postgres-js";
 import Database from "better-sqlite3";
+import postgres from "postgres";
 import { existsSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import * as schema from "./schema";
@@ -15,6 +17,20 @@ function resolveSqlitePath(): string {
   return join(process.cwd(), "sqlite.db");
 }
 
-export const sqlite = new Database(resolveSqlitePath());
-ensureAppSchema(sqlite);
-export const db = drizzle(sqlite, { schema });
+const postgresUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+const isPg = !!postgresUrl && (postgresUrl.startsWith("postgres://") || postgresUrl.startsWith("postgresql://"));
+
+// Exportamos sqlite solo si no estamos en modo Postgres para evitar errores de inicialización
+export const sqlite = !isPg ? new Database(resolveSqlitePath()) : null;
+
+if (sqlite) {
+  ensureAppSchema(sqlite);
+}
+
+import { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+
+export type AppDb = PostgresJsDatabase<typeof schema> | ReturnType<typeof drizzleSqlite>;
+
+export const db = (isPg 
+  ? drizzlePg(postgres(postgresUrl!), { schema })
+  : drizzleSqlite(sqlite!, { schema })) as any;

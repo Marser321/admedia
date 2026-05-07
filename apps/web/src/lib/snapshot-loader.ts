@@ -59,11 +59,13 @@ export async function loadSnapshotById(
   // Custom snapshot
   if (isCustomId(id)) {
     const uuid = stripCustomPrefix(id);
-    const record = await db
+    const recordQuery = db
       .select()
       .from(customSnapshots)
       .where(eq(customSnapshots.id, uuid))
-      .get();
+      .limit(1);
+
+    const record = await ('get' in recordQuery ? (recordQuery as any).get() : (await recordQuery)[0]);
 
     if (!record) {
       return { ok: false, error: `Custom snapshot '${uuid}' no encontrado`, statusCode: 404 };
@@ -103,7 +105,7 @@ export async function loadSnapshotById(
 
   // Cargar draft si existe para esta locación
   if (session.locationId) {
-    const draft = await db
+    const draftQuery = await db
       .select()
       .from(snapshotDrafts)
       .where(
@@ -112,7 +114,9 @@ export async function loadSnapshotById(
           eq(snapshotDrafts.locationId, session.locationId)
         )
       )
-      .get();
+      .limit(1);
+
+    const draft = await ('get' in draftQuery ? (draftQuery as any).get() : (await draftQuery)[0]);
 
     if (draft) {
       try {
@@ -166,17 +170,15 @@ export async function listAllSnapshots(session: AuthedSession): Promise<{
   // Custom: filtered by tenant
   let customRows;
   if (session.role === "client" && session.locationId) {
-    customRows = await db
-      .select()
-      .from(customSnapshots)
-      .where(eq(customSnapshots.locationId, session.locationId))
-      .all();
+    customRows = await db.query.customSnapshots.findMany({
+      where: eq(customSnapshots.locationId, session.locationId)
+    });
   } else {
-    customRows = await db.select().from(customSnapshots).all();
+    customRows = await db.query.customSnapshots.findMany();
   }
 
-  const custom = customRows
-    .map((r) => {
+  const custom = (customRows as any[])
+    .map((r: any) => {
       let parsed: unknown;
       try {
         parsed = JSON.parse(r.schemaJson);

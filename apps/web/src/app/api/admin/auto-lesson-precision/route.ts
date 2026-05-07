@@ -25,7 +25,7 @@ export async function GET() {
     }
 
     // Agregación manual via SQL puro para mayor flexibilidad con Drizzle
-    const stats = await db
+    const query = db
       .select({
         closeReason: autoLessonMetrics.closeReason,
         total: count(),
@@ -34,10 +34,12 @@ export async function GET() {
         wrongTrigger: sql<number>`SUM(CASE WHEN ${autoLessonMetrics.curatorAction} = 'wrong_trigger' THEN 1 ELSE 0 END)`,
       })
       .from(autoLessonMetrics)
-      .groupBy(autoLessonMetrics.closeReason)
-      .all();
+      .groupBy(autoLessonMetrics.closeReason);
 
-    const report = stats.map((s) => {
+    // En SQLite (.all() es necesario), en Postgres es await directo
+    const stats = await ('all' in query ? (query as any).all() : query);
+
+    const report = stats.map((s: any) => {
       const processed = (s.approved || 0) + (s.rejected || 0) + (s.wrongTrigger || 0);
       const precision = processed > 0 ? (s.approved || 0) / processed : 0;
       
@@ -52,9 +54,9 @@ export async function GET() {
     return NextResponse.json({
       report,
       summary: {
-        totalExtracted: report.reduce((acc, r) => acc + r.total, 0),
+        totalExtracted: report.reduce((acc: number, r: any) => acc + r.total, 0),
         averagePrecision: report.length > 0 
-          ? Math.round((report.reduce((acc, r) => acc + r.precision, 0) / report.length) * 100) / 100
+          ? Math.round((report.reduce((acc: number, r: any) => acc + r.precision, 0) / report.length) * 100) / 100
           : 0
       }
     });

@@ -52,7 +52,7 @@ export async function POST(req: Request) {
   });
 
   const result = await extractLesson({
-    conversationHistory: history.map((m) => ({ role: m.role, content: m.content })),
+    conversationHistory: (history as any[]).map((m: any) => ({ role: m.role, content: m.content })),
     generateFn: (prompt) => runtime.generate(prompt),
   });
 
