@@ -1,0 +1,89 @@
+﻿
+apps\web\src\app\admin\health\page.tsx:44:      console.error("Error fetching health data:", err);
+apps\web\src\app\admin\health\page.tsx:64:      console.error("Error running smoke test:", err);
+apps\web\src\app\admin\page.tsx:47:        console.error("Error fetching admin stats:", err);
+apps\web\src\app\api\action-logs\route.ts:60:    console.error("GET /api/action-logs error:", error);
+apps\web\src\app\api\action-logs\route.ts:97:    console.error("POST /api/action-logs error:", error);
+apps\web\src\app\api\cases\route.ts:37:    console.error("[API/CASES] Error:", message);
+apps\web\src\app\api\chat\route.ts:95:  console.log(`[/api/chat] Usando GHL Key: ${userGhlKey ? "USUARIO 
+(Personalizada)" : "SISTEMA (Global)"} | Location: ${locationId}`);
+apps\web\src\app\api\chat\route.ts:163:    console.error("[/api/chat] Error procesando mensaje:", message);
+apps\web\src\app\api\cron\daily-briefing\route.ts:109:        console.error(`[Cron] Error briefing ${locationId}:`, 
+message);
+apps\web\src\app\api\cron\daily-briefing\route.ts:123:    console.error("[Cron Error]", message);
+apps\web\src\app\api\lessons\route.ts:64:    console.error("GET /api/lessons error:", error);
+apps\web\src\app\api\lessons\route.ts:164:    console.error("POST /api/lessons error:", error);
+apps\web\src\app\api\settings\ghl\route.ts:16:    console.log(`[API] Guardando llaves GHL para usuario 
+${session.userId}...`);
+apps\web\src\app\api\settings\ghl\route.ts:32:    console.error("Error saving GHL settings:", error);
+apps\web\src\app\api\snapshots\deploy\route.ts:108:    console.error("POST /api/snapshots/deploy error:", message);
+apps\web\src\app\api\snapshots\dry-run\route.ts:95:    console.error("POST /api/snapshots/dry-run error:", message);
+apps\web\src\app\api\snapshots\list\route.ts:30:    console.error("GET /api/snapshots/list error:", message);
+apps\web\src\app\api\snapshots\[id]\customize\route.ts:144:    console.error("POST /api/snapshots/[id]/customize 
+error:", message);
+apps\web\src\app\api\snapshots\[id]\route.ts:50:    console.error("GET /api/snapshots/[id] error:", message);
+apps\web\src\app\api\snapshots\[id]\route.ts:95:    console.error("DELETE /api/snapshots/[id] error:", message);
+apps\web\src\app\api\webhooks\ghl\route.ts:34:      console.warn("[Webhook] Sin GEMINI_API_KEYS — webhook ignorado");
+apps\web\src\app\api\webhooks\ghl\route.ts:68:      console.log(`[Webhook] ${eventType} → IGNORED (location 
+${locationId})`);
+apps\web\src\app\api\webhooks\ghl\route.ts:81:      console.warn(`[Webhook] Sin usuario asociado a ${locationId} — 
+alerta descartada`);
+apps\web\src\app\api\webhooks\ghl\route.ts:122:    console.log(`[Webhook] ${eventType} → ALERT inserted (conv 
+${conv.id})`);
+apps\web\src\app\api\webhooks\ghl\route.ts:125:    console.error(`[Webhook] Background processing error 
+(${eventType}):`, message);
+apps\web\src\app\api\webhooks\ghl\route.ts:164:    console.log(
+apps\web\src\app\api\webhooks\ghl\route.ts:170:    console.error("[Webhook Error]", error instanceof Error ? 
+error.message : String(error));
+apps\web\src\app\brain\page.tsx:66:      console.error("Failed to fetch lessons", e);
+apps\web\src\app\brain\page.tsx:84:      console.error("Action failed", e);
+apps\web\src\app\brain\page.tsx:108:      console.error("Save failed", e);
+apps\web\src\app\cases\[id]\page.tsx:56:        console.error("Error fetching case detail:", err);
+apps\web\src\app\cases\page.tsx:57:        console.error("Error fetching cases:", err);
+apps\web\src\app\settings\page.tsx:68:        console.error("Error loading current settings:", err);
+apps\web\src\app\snapshots\[id]\page.tsx:345:                  console.log("Simulación aplicada (mock)", newSchema);
+apps\web\src\components\chat\chat-interface.tsx:141:       console.error("Execute error:", error);
+apps\web\src\components\chat\chat-interface.tsx:221:          console.error("Failed to parse proposal JSON", e);
+apps\web\src\components\chat\chat-interface.tsx:246:          console.error("Failed to parse tutorial JSON", e);
+apps\web\src\components\chat\chat-interface.tsx:270:          console.error("Failed to parse insight JSON", e);
+apps\web\src\lib\db\seed.ts:13:  console.log("🌱 Seeding database...");
+apps\web\src\lib\db\seed.ts:95:  console.log(`✅ Inserted ${lessonsData.length} lessons`);
+apps\web\src\lib\db\seed.ts:133:  console.log(`✅ Inserted ${logsData.length} action logs`);
+apps\web\src\lib\db\seed.ts:134:  console.log("🎉 Seed complete!");
+apps\web\src\lib\db\seed.ts:139:seed().catch(console.error);
+apps\web\src\lib\core-bridge.ts:77:  console.log("[core-bridge] Caché invalidada — recargando en la próxima request.");
+apps\web\src\lib\core-bridge.ts:133:  console.log(
+apps\web\src\lib\core-bridge.ts:151:      console.warn("[core-bridge] LESSON_STORE=pgvector pero sin GEMINI_API_KEYS. 
+Cayendo a FTS5.");
+apps\web\src\lib\core-bridge.ts:160:    console.log("[core-bridge] LessonStore: pgvector (Production)");
+apps\web\src\lib\core-bridge.ts:163:    console.log("[core-bridge] LessonStore: FTS5 (Local/Fallback)");
+apps\web\src\lib\core-bridge.ts:205:    console.warn("[core-bridge] Sin GEMINI_API_KEYS — runtime no disponible");
+packages\core\src\agent\persona.ts:13:    console.warn(`⚠️  SOUL.md no encontrado en ${soulPath}, usando fallback.`);
+packages\core\src\agent\runtime.ts:111:        console.log(`   🔧 Tool Call: ${fnName}(${JSON.stringify(fnArgs)})`);
+packages\core\src\agent\runtime.ts:144:          console.log(`   ⚠️  Confirmación pendiente para '${fnName}'`);
+packages\core\src\agent\runtime.ts:146:          console.error(`   ❌ Skill Error: ${skillResult.error}`);
+packages\core\src\agent\runtime.ts:177:          console.log(`   📚 RAG: ${lessons.length} lecciones inyectadas`);
+packages\core\src\agent\runtime.ts:181:        console.warn("   ⚠️ RAG search failed, proceeding without lessons:", 
+err);
+packages\core\src\agent\runtime.ts:201:          console.log(`🔄 [429 Error] Rotando a la Key ${currentKeyIndex + 
+1}...`);
+packages\core\src\agent\runtime.ts:203:          console.error("❌ Error de la IA:", err);
+packages\core\src\ghl\client.ts:59:        console.log(`   🔗 GHL ${method} ${endpoint}${attempt > 1 ? ` (retry 
+${attempt})` : ""}`);
+packages\core\src\ghl\client.ts:76:            console.warn(`   ⏳ GHL ${res.status}, retrying in 
+${Math.round(delay)}ms...`);
+packages\core\src\ghl\client.ts:97:          console.warn(`   ⏳ GHL network error, retrying in ${delay}ms: 
+${error.message}`);
+packages\core\src\skills\internal\alert.ts:27:    console.log(`[ALERTA GENERADA - ${input.severity.toUpperCase()}] 
+Location: ${ctx.locationId}`);
+packages\core\src\skills\internal\alert.ts:28:    console.log(`Mensaje: ${input.message}`);
+packages\core\src\skills\internal\alert.ts:29:    if (input.context) console.log(`Contexto: ${input.context}`);
+packages\core\src\skills\snapshots\deploy.ts:374:      console.warn(`   ⚠️ No se pudo hacer rollback de ${step.type}: 
+${step.name}`);
+packages\core\src\skills\snapshots\deploy.ts:509:    console.log(`   📦 Deploying snapshot "${snapshot.name}" 
+v${snapshot.version} → ${ctx.locationId}`);
+packages\core\src\skills\snapshots\deploy.ts:514:      console.warn(`   ⚠️ Deploy parcial: ${result.summary}`);
+packages\core\src\skills\registry.ts:35:          console.warn(`Alias '${alias}' de la skill '${skill.name}' ya está 
+ocupado por otra skill. Saltando.`);
+
+

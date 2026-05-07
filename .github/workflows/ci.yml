@@ -1,0 +1,36 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Typecheck and Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          
+      - name: Install dependencies
+        run: npm install
+        
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run Core Tests
+        run: npm run test --workspace=@inteligencia/core
+        
+      - name: Run Web Tests
+        run: npm test --workspace=web
+        
+      - name: Run Visual Validation
+        run: npm run validate:visual
+
+      - name: Build Web
+        run: npm run build:web

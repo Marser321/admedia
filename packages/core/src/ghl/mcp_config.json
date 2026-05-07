@@ -1,0 +1,126 @@
+{
+  "$schema": "https://raw.githubusercontent.com/gohighlevel/schemas/main/mcp-config.schema.json",
+  "version": "1.0.0",
+  "description": "Scopes y capacidades GHL requeridas por Inteligencia GHL. Ref: D-02 en CONTEXT.md.",
+  "scopes": {
+    "contacts.readonly": {
+      "description": "Leer contactos, buscar, vista 360.",
+      "usedBy": ["search_contacts", "get_contact", "get_contact_history"]
+    },
+    "contacts.write": {
+      "description": "Crear, actualizar, eliminar contactos. Agregar/remover tags y workflows.",
+      "usedBy": [
+        "create_contact", "update_contact", "delete_contact",
+        "add_tags_to_contact", "remove_tags_from_contact",
+        "add_contact_to_workflow", "remove_contact_from_workflow"
+      ]
+    },
+    "conversations.readonly": {
+      "description": "Leer historial de conversaciones (SMS/Email).",
+      "usedBy": ["get_conversations"]
+    },
+    "conversations.write": {
+      "description": "Enviar mensajes SMS/Email.",
+      "usedBy": ["send_message"]
+    },
+    "calendars.readonly": {
+      "description": "Listar calendarios y citas.",
+      "usedBy": ["list_calendars", "list_calendar_events"]
+    },
+    "calendars.write": {
+      "description": "Crear citas/appointments.",
+      "usedBy": ["create_appointment"]
+    },
+    "opportunities.readonly": {
+      "description": "Listar pipelines y buscar oportunidades.",
+      "usedBy": ["list_pipelines", "search_opportunities", "get_opportunity"]
+    },
+    "opportunities.write": {
+      "description": "Crear, actualizar, eliminar oportunidades.",
+      "usedBy": ["create_opportunity", "update_opportunity", "delete_opportunity"]
+    },
+    "locations.readonly": {
+      "description": "Leer configuración de sub-cuenta, custom fields, tags, KB.",
+      "usedBy": [
+        "get_location_details", "list_custom_fields", "list_tags",
+        "list_knowledge_bases"
+      ]
+    },
+    "locations.write": {
+      "description": "Crear/modificar custom fields, KB, deploy snapshots.",
+      "usedBy": [
+        "create_custom_field", "update_custom_field", "delete_custom_field",
+        "create_knowledge_base", "add_kb_document", "delete_knowledge_base",
+        "deploy_snapshot"
+      ]
+    },
+    "workflows.readonly": {
+      "description": "Listar workflows/automatizaciones.",
+      "usedBy": ["list_workflows"]
+    },
+    "forms.readonly": {
+      "description": "Listar formularios de captación.",
+      "usedBy": ["list_forms"]
+    },
+    "users.readonly": {
+      "description": "Listar usuarios de la agencia.",
+      "usedBy": ["get_users"]
+    },
+    "socialplanner.readonly": {
+      "description": "Ver cuentas sociales conectadas.",
+      "usedBy": ["get_social_accounts"]
+    },
+    "socialplanner.write": {
+      "description": "Crear y agendar posts en redes sociales.",
+      "usedBy": ["create_social_post"]
+    },
+    "invoices.readonly": {
+      "description": "Listar facturas emitidas.",
+      "usedBy": ["get_invoices"]
+    },
+    "invoices.write": {
+      "description": "Crear facturas de cobro.",
+      "usedBy": ["create_invoice"]
+    },
+    "products.readonly": {
+      "description": "Listar productos y cursos.",
+      "usedBy": ["get_agency_products"]
+    },
+    "subscriptions.readonly": {
+      "description": "Ver suscripciones recurrentes.",
+      "usedBy": ["get_subscriptions"]
+    },
+    "courses.readonly": {
+      "description": "Listar cursos/memberships.",
+      "usedBy": ["get_courses"]
+    },
+    "campaigns.readonly": {
+      "description": "Ver campañas de email marketing.",
+      "usedBy": ["get_campaigns"]
+    },
+    "links.readonly": {
+      "description": "Ver tracking links personalizados.",
+      "usedBy": ["get_links"]
+    },
+    "medialibrary.readonly": {
+      "description": "Consultar librería multimedia.",
+      "usedBy": ["get_media_library"]
+    },
+    "funnels.readonly": {
+      "description": "Listar funnels y pages.",
+      "usedBy": ["get_funnels", "get_funnel_pages"]
+    },
+    "webhooks.readonly": {
+      "description": "Listar webhooks activos.",
+      "usedBy": ["list_webhooks"]
+    },
+    "webhooks.write": {
+      "description": "Crear y eliminar webhooks.",
+      "usedBy": ["create_webhook", "delete_webhook"]
+    },
+    "reviews.readonly": {
+      "description": "Leer reseñas de Google/FC.",
+      "usedBy": ["get_reviews", "send_review_request"]
+    }
+  }
+}

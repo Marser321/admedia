@@ -1,0 +1,442 @@
+{
+  "summary": {
+    "ok": 26,
+    "errored": 7,
+    "skipped": 36,
+    "total": 69,
+    "timestamp": "2026-05-05T06:07:48.738Z",
+    "locationId": "jVN1Fj8v5EwqM4THt1ND"
+  },
+  "results": [
+    {
+      "skillName": "search_contacts",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 512
+    },
+    {
+      "skillName": "get_contact",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 528
+    },
+    {
+      "skillName": "create_contact",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "update_contact",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "delete_contact",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "get_contact_history",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 493
+    },
+    {
+      "skillName": "list_conversations",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 258
+    },
+    {
+      "skillName": "send_message",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "send_message_split",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "list_contact_tasks",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 356
+    },
+    {
+      "skillName": "create_task",
+      "status": "error",
+      "category": "read",
+      "durationMs": 311,
+      "error": "GHL 422: {\"message\":[\"dueDate must be a string\",\"dueDate should not be empty\"],\"error\":\"Unprocessable Entity\",\"statusCode\":422,\"traceId\":\"4afa1068-4b48-434f-9d22-ea96201aa55f\"}"
+    },
+    {
+      "skillName": "update_task",
+      "status": "error",
+      "category": "read",
+      "durationMs": 369,
+      "error": "GHL 400: {\"error\":\"Task with id dummy not found\",\"traceId\":\"79e1ff21-4cff-491e-a8d5-dc817268545c\",\"message\":\"Bad Request Exception\"}"
+    },
+    {
+      "skillName": "delete_task",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "list_users",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 309
+    },
+    {
+      "skillName": "assign_user_to_contact",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 445
+    },
+    {
+      "skillName": "assign_lead",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 411
+    },
+    {
+      "skillName": "create_note",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 284
+    },
+    {
+      "skillName": "list_reviews",
+      "status": "skipped",
+      "category": "read",
+      "durationMs": 210,
+      "error": "GHL 404: {}"
+    },
+    {
+      "skillName": "send_review_request",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "list_invoices",
+      "status": "error",
+      "category": "read",
+      "durationMs": 214,
+      "error": "GHL 422: {\"status\":422,\"options\":{},\"message\":[\"offset must be a string\",\"offset should not be empty\"],\"name\":\"UnprocessableEntityException\",\"error\":\"Unprocessable Entity\",\"statusCode\":422,\"traceId\":\"e36ad716-e03a-44ea-ac81-e16dc96af21e\"}"
+    },
+    {
+      "skillName": "create_invoice",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "get_invoices",
+      "status": "error",
+      "category": "read",
+      "durationMs": 232,
+      "error": "GHL 422: {\"status\":422,\"options\":{},\"message\":[\"offset must be a string\",\"offset should not be empty\"],\"name\":\"UnprocessableEntityException\",\"error\":\"Unprocessable Entity\",\"statusCode\":422,\"traceId\":\"4cb8f5e2-31f4-4334-a911-cea4a76fbe42\"}"
+    },
+    {
+      "skillName": "list_products",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 324
+    },
+    {
+      "skillName": "list_subscriptions",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 299
+    },
+    {
+      "skillName": "list_social_accounts",
+      "status": "skipped",
+      "category": "read",
+      "durationMs": 277,
+      "error": "GHL 404: {}"
+    },
+    {
+      "skillName": "create_social_post",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "list_funnels",
+      "status": "skipped",
+      "category": "read",
+      "durationMs": 307,
+      "error": "GHL 401: {\"statusCode\":401,\"message\":\"This route is not yet supported by the IAM Service. Please update your IAM config.\"}"
+    },
+    {
+      "skillName": "list_funnel_pages",
+      "status": "error",
+      "category": "read",
+      "durationMs": 1,
+      "error": "Input inválido: funnelId: String must contain at least 1 character(s)"
+    },
+    {
+      "skillName": "get_funnel_pages",
+      "status": "error",
+      "category": "read",
+      "durationMs": 0,
+      "error": "Input inválido: funnelId: String must contain at least 1 character(s)"
+    },
+    {
+      "skillName": "get_links",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 308
+    },
+    {
+      "skillName": "list_campaigns",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 323
+    },
+    {
+      "skillName": "list_links",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 294
+    },
+    {
+      "skillName": "list_media_library",
+      "status": "skipped",
+      "category": "read",
+      "durationMs": 222,
+      "error": "GHL 404: {\"message\":\"Cannot GET /medias/?altId=jVN1Fj8v5EwqM4THt1ND&altType=location&limit=20\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "skillName": "generate_alert",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 0
+    },
+    {
+      "skillName": "plan_architecture",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 1
+    },
+    {
+      "skillName": "record_ghl_tutorial",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "list_custom_fields",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 285
+    },
+    {
+      "skillName": "create_custom_field",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "update_custom_field",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "delete_custom_field",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "list_calendars",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 283
+    },
+    {
+      "skillName": "list_calendar_events",
+      "status": "error",
+      "category": "read",
+      "durationMs": 0,
+      "error": "Input inválido: calendarId: String must contain at least 1 character(s)"
+    },
+    {
+      "skillName": "create_appointment",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "list_pipelines",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 364
+    },
+    {
+      "skillName": "search_opportunities",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 380
+    },
+    {
+      "skillName": "create_opportunity",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "update_opportunity",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "delete_opportunity",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "list_tags",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 303
+    },
+    {
+      "skillName": "add_tags_to_contact",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "remove_tags_from_contact",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "list_forms",
+      "status": "skipped",
+      "category": "read",
+      "durationMs": 308,
+      "error": "No se pudieron listar los formularios: GHL 404: {}"
+    },
+    {
+      "skillName": "list_workflows",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 308
+    },
+    {
+      "skillName": "add_contact_to_workflow",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "remove_contact_from_workflow",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "list_knowledge_bases",
+      "status": "skipped",
+      "category": "read",
+      "durationMs": 307,
+      "error": "No se pudieron listar las knowledge bases: GHL 404: {\"message\":\"Cannot GET /locations/jVN1Fj8v5EwqM4THt1ND/knowledgeBases\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "skillName": "create_knowledge_base",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "add_kb_document",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "delete_knowledge_base",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "deploy_snapshot",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "list_snapshots",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 15
+    },
+    {
+      "skillName": "list_webhooks",
+      "status": "skipped",
+      "category": "read",
+      "durationMs": 291,
+      "error": "Error al listar webhooks: GHL 404: {}"
+    },
+    {
+      "skillName": "create_webhook",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "delete_webhook",
+      "status": "skipped",
+      "category": "write_skipped",
+      "durationMs": 0
+    },
+    {
+      "skillName": "read_business_context",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 1
+    },
+    {
+      "skillName": "get_courses",
+      "status": "skipped",
+      "category": "read",
+      "durationMs": 307,
+      "error": "Error al obtener cursos: GHL 404: {\"statusCode\":404,\"message\":\"Cannot GET /courses/courses/?locationId=jVN1Fj8v5EwqM4THt1ND\",\"error\":\"Not Found\"}"
+    },
+    {
+      "skillName": "get_media_library",
+      "status": "skipped",
+      "category": "read",
+      "durationMs": 307,
+      "error": "GHL 404: {\"message\":\"Cannot GET /medias/?altId=jVN1Fj8v5EwqM4THt1ND&altType=location&limit=20\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "skillName": "get_location_details",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 309
+    },
+    {
+      "skillName": "show_visual_tutorial",
+      "status": "ok",
+      "category": "read",
+      "durationMs": 1
+    }
+  ]
+}

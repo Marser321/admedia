@@ -1,0 +1,162 @@
+# Snapshot: Trámites Migratorios
+# Setup CRM para agencias de trámites migratorios
+# Autor: AD Media Solution
+
+name: Trámites Migratorios
+description: >
+  Configuración completa de CRM para agencias de trámites migratorios.
+  Incluye pipelines de seguimiento de visa, campos personalizados para
+  documentación, tags de estado, y workflows de recordatorio automático.
+version: 1
+authors:
+  - mario@admedia
+created: "2026-05-04"
+
+custom_fields:
+  - name: Tipo de Trámite
+    type: dropdown
+    values:
+      - Visa Trabajo
+      - Visa Estudiante
+      - Visa Turismo
+      - Residencia Permanente
+      - Ciudadanía
+      - Asilo
+      - Reunificación Familiar
+  - name: Fecha Cita Consulado
+    type: date
+  - name: Consulado Asignado
+    type: text
+  - name: Documentos Faltantes
+    type: textarea
+  - name: Número de Caso USCIS
+    type: text
+  - name: Fecha Vencimiento Visa Actual
+    type: date
+  - name: País de Origen
+    type: text
+  - name: Monto Cobrado
+    type: money
+  - name: Notas del Abogado
+    type: textarea
+
+tags:
+  - name: lead-migratorio
+    color: blue
+  - name: documentacion-completa
+    color: green
+  - name: documentacion-pendiente
+    color: red
+  - name: esperando-consulado
+    color: yellow
+  - name: visa-aprobada
+    color: green
+  - name: visa-rechazada
+    color: red
+  - name: caso-urgente
+    color: red
+  - name: cliente-referido
+    color: purple
+
+pipelines:
+  - name: Trámites Migratorios
+    stages:
+      - Lead Nuevo
+      - Consulta Inicial
+      - Documentación en Proceso
+      - Documentación Completa
+      - Cita Agendada
+      - En Revisión Consular
+      - Aprobado
+      - Rechazado / Apelación
+      - Cerrado
+
+workflows:
+  - name: Recordatorio documentos faltantes
+    trigger: "tag added: documentacion-pendiente"
+    steps:
+      - type: wait
+        days: 3
+      - type: send_sms
+        template: "Hola {{contact.first_name}}, recordamos que tu trámite de {{custom_field.tipo_de_tramite}} requiere documentos pendientes. Contáctanos para completarlos."
+  - name: Seguimiento post-cita consulado
+    trigger: "stage changed: Cita Agendada → En Revisión Consular"
+    steps:
+      - type: wait
+        days: 1
+      - type: send_sms
+        template: "Hola {{contact.first_name}}, ¿cómo te fue en tu cita consular? Estamos al pendiente de tu caso."
+  - name: Recordatorio fecha vencimiento visa
+    trigger: "custom_field.fecha_vencimiento_visa_actual approaching 30 days"
+    steps:
+      - type: send_sms
+        template: "IMPORTANTE: Tu visa actual vence en 30 días. Agenda una consulta para renovación."
+
+forms:
+  - name: Intake Migratorio
+    fields:
+      - name: nombre_completo
+        type: text
+        required: true
+      - name: telefono
+        type: phone
+        required: true
+      - name: email
+        type: email
+        required: true
+      - name: tipo_tramite
+        type: select
+        from: Tipo de Trámite
+      - name: pais_origen
+        type: text
+      - name: descripcion_caso
+        type: textarea
+
+knowledge_base:
+  initial_docs:
+    - title: Lista de documentos comunes por tipo de trámite
+      content: |
+        # Documentos por Tipo de Trámite Migratorio
+
+        ## Visa de Trabajo (H-1B)
+        - Pasaporte vigente (mínimo 6 meses)
+        - Formulario I-129 completado
+        - Carta de oferta laboral del empleador
+        - Certificación laboral (LCA)
+        - Títulos universitarios apostillados
+        - CV actualizado
+
+        ## Visa de Estudiante (F-1)
+        - Pasaporte vigente
+        - Formulario I-20 de la universidad
+        - Prueba de fondos financieros
+        - Transcripciones académicas
+        - Resultados TOEFL/IELTS
+
+        ## Residencia Permanente (Green Card)
+        - Formulario I-485
+        - Certificado de nacimiento
+        - Certificado de antecedentes penales
+        - Examen médico (I-693)
+        - Fotos tamaño pasaporte
+        - Evidencia de relación (si es por familia)
+
+        ## Ciudadanía (Naturalización)
+        - Formulario N-400
+        - Green Card (mínimo 5 años, 3 si es por matrimonio)
+        - Historial de viajes
+        - Declaraciones de impuestos (últimos 5 años)
+    - title: Tiempos promedio de procesamiento por consulado
+      content: |
+        # Tiempos de Procesamiento Estimados
+
+        | Trámite | Tiempo promedio | Notas |
+        |---------|----------------|-------|
+        | H-1B | 3-6 meses | Premium processing: 15 días |
+        | F-1 | 2-4 semanas | Varía por consulado |
+        | Green Card (familia) | 12-24 meses | Depende del país |
+        | Green Card (empleo) | 8-18 meses | Varía por categoría |
+        | Ciudadanía | 6-12 meses | Incluye entrevista |
+        | Asilo | 6 meses - 4 años | Backlog significativo |
+
+        *Nota: Estos tiempos son estimados y pueden variar significativamente.*

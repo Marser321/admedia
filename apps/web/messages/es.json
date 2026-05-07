@@ -1,0 +1,19 @@
+{
+  "Analytics": {
+    "title": "Panel de Analítica",
+    "apiActivity": "Actividad de la API",
+    "successVsErrors": "Éxitos vs Errores",
+    "success": "Éxitos",
+    "errors": "Errores",
+    "aiAgentPerformance": "Rendimiento del Agente IA",
+    "skillInvocations": "Invocaciones de Habilidades",
+    "invocations": "Invocaciones",
+    "latency": "Latencia",
+    "avgResponseTimeMs": "Tiempo de respuesta promedio (ms)",
+    "effectiveness": "Efectividad",
+    "successVsErrorsBySkill": "Exitos vs errores por habilidad",
+    "roi": "Impacto de Negocio",
+    "timeSaved": "Tiempo Ahorrado",
+    "actionsTaken": "Acciones Realizadas"
+  }
+}

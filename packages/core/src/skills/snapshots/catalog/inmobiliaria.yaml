@@ -1,0 +1,149 @@
+# Snapshot: Inmobiliaria
+# Setup CRM para agencias de bienes raíces
+# Autor: AD Media Solution
+
+name: Inmobiliaria
+description: >
+  Configuración CRM para agencias inmobiliarias. Pipeline de compra/venta
+  y renta, campos de propiedad, tags de seguimiento, y workflows de
+  seguimiento automático para leads calientes.
+version: 1
+authors:
+  - mario@admedia
+created: "2026-05-04"
+
+custom_fields:
+  - name: Tipo de Operación
+    type: dropdown
+    values:
+      - Compra
+      - Venta
+      - Renta
+      - Inversión
+  - name: Tipo de Propiedad
+    type: dropdown
+    values:
+      - Casa
+      - Departamento
+      - Terreno
+      - Comercial
+      - Oficina
+  - name: Presupuesto Máximo
+    type: money
+  - name: Zona de Interés
+    type: text
+  - name: Número de Recámaras
+    type: number
+  - name: Fecha Visita Programada
+    type: date
+  - name: Pre-aprobado Hipoteca
+    type: checkbox
+  - name: Notas del Agente
+    type: textarea
+
+tags:
+  - name: lead-inmobiliario
+    color: blue
+  - name: comprador-caliente
+    color: red
+  - name: pre-aprobado
+    color: green
+  - name: vendedor
+    color: purple
+  - name: inversionista
+    color: yellow
+  - name: primera-visita
+    color: blue
+  - name: oferta-hecha
+    color: yellow
+  - name: cerrado-exitoso
+    color: green
+
+pipelines:
+  - name: Ventas Inmobiliarias
+    stages:
+      - Lead Nuevo
+      - Calificación
+      - Visita Programada
+      - Visita Realizada
+      - Oferta Enviada
+      - Negociación
+      - Contrato Firmado
+      - Escrituración
+      - Cerrado
+
+  - name: Rentas
+    stages:
+      - Lead Nuevo
+      - Calificación
+      - Visita Programada
+      - Visita Realizada
+      - Documentación Inquilino
+      - Contrato Firmado
+      - Entregado
+
+workflows:
+  - name: Seguimiento lead caliente
+    trigger: "tag added: comprador-caliente"
+    steps:
+      - type: wait
+        days: 1
+      - type: send_sms
+        template: "Hola {{contact.first_name}}, tenemos propiedades nuevas en tu zona de interés. ¿Te gustaría agendar una visita?"
+  - name: Recordatorio visita
+    trigger: "custom_field.fecha_visita_programada approaching 1 day"
+    steps:
+      - type: send_sms
+        template: "Recordatorio: Mañana tienes tu visita programada. ¡Nos vemos!"
+  - name: Post-visita seguimiento
+    trigger: "stage changed: Visita Programada → Visita Realizada"
+    steps:
+      - type: wait
+        days: 2
+      - type: send_sms
+        template: "Hola {{contact.first_name}}, ¿qué te pareció la propiedad? Estamos a tu disposición para resolver cualquier duda."
+
+forms:
+  - name: Registro Comprador
+    fields:
+      - name: nombre
+        type: text
+        required: true
+      - name: telefono
+        type: phone
+        required: true
+      - name: email
+        type: email
+      - name: tipo_operacion
+        type: select
+        from: Tipo de Operación
+      - name: presupuesto
+        type: text
+      - name: zona
+        type: text
+      - name: recamaras
+        type: number
+
+knowledge_base:
+  initial_docs:
+    - title: Guía de calificación de leads inmobiliarios
+      content: |
+        # Calificación de Leads Inmobiliarios
+
+        ## Criterios de Lead Caliente
+        1. Pre-aprobado para hipoteca ✅
+        2. Presupuesto definido
+        3. Zona de interés específica
+        4. Tiempo de compra < 3 meses
+        5. Respondió en < 24 horas
+
+        ## Criterios de Lead Frío
+        - Sin pre-aprobación
+        - "Solo explorando"
+        - Sin presupuesto definido
+        - Tiempo indefinido
+
+        ## Protocolo de Seguimiento
+        - Lead caliente: llamar en < 1 hora
+        - Lead tibio: SMS + email en < 4 horas
+        - Lead frío: email informativo + nurture sequence

@@ -1,0 +1,19 @@
+import * as Sentry from "@sentry/nextjs";
+
+/**
+ * Sentry Client-side Config (Phase 25).
+ * Captura errores en el navegador.
+ */
+
+Sentry.init({
+  dsn: process.env.SENTRY_DSN,
+  
+  // 10% de trazas para monitorear performance
+  tracesSampleRate: 0.1,
+
+  // Captura el 100% de los errores de hidratación y crashes de UI
+  replaysSessionSampleRate: 0.1,
+  replaysOnErrorSampleRate: 1.0,
+
+  environment: process.env.NODE_ENV,
+});

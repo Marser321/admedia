@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "Marser321" # Usuario de Mario si aplica, o dejar vacío
+    groups:
+      dependencies:
+        patterns:
+          - "*"

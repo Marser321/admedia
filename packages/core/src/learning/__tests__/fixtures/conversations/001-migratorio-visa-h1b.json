@@ -1,0 +1,16 @@
+{
+  "conversation": [
+    { "role": "user", "content": "Hola, necesito ayuda para configurar el pipeline de visas H1-B para mi despacho de abogados." },
+    { "role": "assistant", "content": "Claro, puedo ayudarte con eso. ¿Qué etapas necesitas en el pipeline?" },
+    { "role": "user", "content": "Necesito: Recolección de documentos, Revisión legal, Pago de tasas USCIS, y Envío a USCIS." },
+    { "role": "assistant", "content": "Entendido. Voy a crear el pipeline 'Visas H1-B' con esas etapas. ¿Quieres que también configure un tag automático para los clientes que entren?" },
+    { "role": "user", "content": "Sí, ponle el tag 'H1B-2026'." },
+    { "role": "assistant", "content": "Hecho. He creado el pipeline y el tag." }
+  ],
+  "expected": {
+    "title": "Configuración de Pipeline para Visas H1-B",
+    "shouldSkip": false,
+    "tagsContains": ["migratorio", "h1-b", "pipelines"],
+    "skillsUsedMin": 2
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "inteligencia-ghl",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plataforma de inteligencia externa para GoHighLevel — AD Media Solution",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "start:telegram": "npm run start --workspace=@inteligencia/telegram-adapter",
+    "dev:telegram": "npm run dev --workspace=@inteligencia/telegram-adapter",
+    "dev:web": "npm run dev --workspace=web",
+    "build:web": "npm run build --workspace=web",
+    "typecheck": "tsc -b",
+    "typecheck:core": "npm run typecheck --workspace=@inteligencia/core",
+    "typecheck:telegram": "npm run typecheck --workspace=@inteligencia/telegram-adapter",
+    "validate:visual": "tsx scripts/validate-visual-mapping.ts",
+    "smoke:navigation": "tsx scripts/navigation-smoke.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

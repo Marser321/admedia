@@ -1,0 +1,25 @@
+import * as Sentry from "@sentry/nextjs";
+
+/**
+ * Sentry Server-side Config (Phase 25).
+ * Captura errores en API routes y Server Components.
+ */
+
+Sentry.init({
+  dsn: process.env.SENTRY_DSN,
+  
+  // 10% de trazas para monitorear performance sin saturar quota
+  tracesSampleRate: 0.1,
+
+  environment: process.env.NODE_ENV,
+
+  beforeSend(event) {
+    // Seguridad: Redactar headers sensibles antes de enviar a Sentry
+    if (event.request?.headers) {
+      delete event.request.headers["authorization"];
+      delete event.request.headers["cookie"];
+      delete event.request.headers["x-request-id"];
+    }
+    return event;
+  },
+});

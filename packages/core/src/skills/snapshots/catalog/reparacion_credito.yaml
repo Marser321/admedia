@@ -1,0 +1,159 @@
+# Snapshot: Reparación de Crédito
+# Setup CRM para empresas de credit repair
+# Autor: AD Media Solution
+
+name: Reparación de Crédito
+description: >
+  Configuración CRM para empresas de reparación de crédito. Pipeline de
+  proceso de disputa, campos de scoring crediticio, tags de estado, y
+  workflows de seguimiento de rondas de disputa.
+version: 1
+authors:
+  - mario@admedia
+created: "2026-05-04"
+
+custom_fields:
+  - name: Score Inicial
+    type: number
+  - name: Score Actual
+    type: number
+  - name: Score Objetivo
+    type: number
+  - name: Buró Crediticio
+    type: dropdown
+    values:
+      - Equifax
+      - Experian
+      - TransUnion
+      - Los tres
+  - name: Número de Cuentas Negativas
+    type: number
+  - name: Tipo de Items Negativos
+    type: dropdown
+    values:
+      - Late Payments
+      - Collections
+      - Charge-offs
+      - Bankruptcies
+      - Foreclosures
+      - Public Records
+      - Inquiries
+      - Mixed
+  - name: Ronda de Disputa Actual
+    type: number
+  - name: Fecha Próxima Revisión
+    type: date
+  - name: Monto Mensual Servicio
+    type: money
+  - name: Notas del Caso
+    type: textarea
+
+tags:
+  - name: lead-credito
+    color: blue
+  - name: cliente-activo
+    color: green
+  - name: disputa-enviada
+    color: yellow
+  - name: esperando-respuesta-buro
+    color: yellow
+  - name: items-eliminados
+    color: green
+  - name: score-mejorado
+    color: green
+  - name: caso-complejo
+    color: red
+  - name: referido-credito
+    color: purple
+
+pipelines:
+  - name: Reparación de Crédito
+    stages:
+      - Lead Nuevo
+      - Consulta Gratuita
+      - Análisis de Reporte
+      - Inscripción / Pago
+      - Ronda 1 - Disputas Enviadas
+      - Esperando Respuesta Buró
+      - Ronda 2 - Re-disputas
+      - Ronda 3+ - Seguimiento
+      - Score Objetivo Alcanzado
+      - Caso Cerrado
+
+workflows:
+  - name: Follow-up consulta gratuita
+    trigger: "stage changed: Lead Nuevo → Consulta Gratuita"
+    steps:
+      - type: wait
+        days: 1
+      - type: send_sms
+        template: "Hola {{contact.first_name}}, ¿pudiste revisar tu reporte de crédito? Estamos listos para analizar tus opciones de mejora. 📊"
+  - name: Actualización ronda de disputa
+    trigger: "custom_field.ronda_de_disputa_actual changed"
+    steps:
+      - type: send_sms
+        template: "Actualización de tu caso: Hemos enviado la Ronda {{custom_field.ronda_de_disputa_actual}} de disputas. Te notificaremos cuando recibamos respuesta de los burós."
+  - name: Celebración score mejorado
+    trigger: "tag added: score-mejorado"
+    steps:
+      - type: send_sms
+        template: "¡Felicidades {{contact.first_name}}! 🎉 Tu score crediticio ha mejorado. Score actual: {{custom_field.score_actual}}. ¡Seguimos trabajando para alcanzar tu meta!"
+  - name: Recordatorio revisión mensual
+    trigger: "custom_field.fecha_proxima_revision approaching 2 days"
+    steps:
+      - type: send_sms
+        template: "Recordatorio: Tu revisión mensual de crédito es en 2 días. Prepara cualquier pregunta que tengas."
+
+forms:
+  - name: Intake Reparación de Crédito
+    fields:
+      - name: nombre
+        type: text
+        required: true
+      - name: telefono
+        type: phone
+        required: true
+      - name: email
+        type: email
+        required: true
+      - name: score_aproximado
+        type: number
+      - name: objetivo_credito
+        type: textarea
+      - name: situacion_actual
+        type: textarea
+
+knowledge_base:
+  initial_docs:
+    - title: Proceso de reparación de crédito paso a paso
+      content: |
+        # Proceso de Reparación de Crédito
+
+        ## Fase 1: Análisis (Semana 1)
+        1. Obtener reportes de los 3 burós
+        2. Identificar items negativos disputables
+        3. Clasificar por prioridad de impacto
+        4. Crear plan de acción personalizado
+
+        ## Fase 2: Primera Ronda de Disputas (Semana 2-3)
+        1. Preparar cartas de disputa (FCRA Section 611)
+        2. Enviar por correo certificado a cada buró
+        3. Documentar fecha de envío
+        4. Esperar 30-45 días por respuesta
+
+        ## Fase 3: Análisis de Respuestas (Semana 6-7)
+        1. Revisar resultados de investigación
+        2. Items eliminados → celebrar con cliente
+        3. Items verificados → preparar re-disputa con nueva evidencia
+        4. Actualizar score y reporte
+
+        ## Fase 4: Rondas Subsecuentes
+        - Repetir ciclo hasta alcanzar score objetivo
+        - Típicamente 3-6 rondas para mejora significativa
+        - Cada ronda enfoca items restantes con nueva estrategia
+
+        ## Tips para el Agente
+        - NUNCA prometer un score específico
+        - Tiempo típico: 3-6 meses
+        - Costo promedio: $79-149/mes
+        - Derecho legal: FCRA protege al consumidor

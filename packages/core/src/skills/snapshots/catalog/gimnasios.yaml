@@ -1,0 +1,146 @@
+# Snapshot: Gimnasios
+# Setup CRM para gimnasios y centros fitness
+# Autor: AD Media Solution
+
+name: Gimnasios
+description: >
+  Configuración CRM para gimnasios y centros fitness. Pipeline de membresía,
+  campos de seguimiento de cliente, tags de tipo de plan, y workflows de
+  retención y reactivación automática.
+version: 1
+authors:
+  - mario@admedia
+created: "2026-05-04"
+
+custom_fields:
+  - name: Tipo de Membresía
+    type: dropdown
+    values:
+      - Básica
+      - Premium
+      - VIP
+      - Familiar
+      - Corporativa
+      - Day Pass
+  - name: Fecha Inicio Membresía
+    type: date
+  - name: Fecha Fin Membresía
+    type: date
+  - name: Objetivo Fitness
+    type: dropdown
+    values:
+      - Pérdida de peso
+      - Ganancia muscular
+      - Tonificación
+      - Salud general
+      - Rehabilitación
+      - Competencia
+  - name: Horario Preferido
+    type: dropdown
+    values:
+      - Mañana (6-10am)
+      - Mediodía (10am-2pm)
+      - Tarde (2-6pm)
+      - Noche (6-10pm)
+  - name: Entrenador Asignado
+    type: text
+  - name: Condiciones Médicas
+    type: textarea
+  - name: Monto Mensual
+    type: money
+
+tags:
+  - name: lead-gym
+    color: blue
+  - name: miembro-activo
+    color: green
+  - name: miembro-inactivo
+    color: red
+  - name: trial-gratis
+    color: yellow
+  - name: riesgo-cancelacion
+    color: red
+  - name: referido
+    color: purple
+  - name: clase-grupal
+    color: blue
+  - name: entrenamiento-personal
+    color: yellow
+
+pipelines:
+  - name: Nuevas Membresías
+    stages:
+      - Lead Interesado
+      - Trial/Visita
+      - Cotización Enviada
+      - Negociación
+      - Inscripción
+      - Activo
+      - Pausado
+      - Cancelado
+
+workflows:
+  - name: Welcome new member
+    trigger: "stage changed: Inscripción → Activo"
+    steps:
+      - type: send_sms
+        template: "¡Bienvenido al gym, {{contact.first_name}}! 💪 Tu membresía {{custom_field.tipo_de_membresia}} está activa. ¿Necesitas ayuda para agendar tu primera sesión?"
+  - name: Reactivación miembro inactivo
+    trigger: "tag added: miembro-inactivo"
+    steps:
+      - type: wait
+        days: 7
+      - type: send_sms
+        template: "Hola {{contact.first_name}}, ¡te extrañamos! 🏋️ Ven esta semana y te regalamos una clase grupal gratis."
+      - type: wait
+        days: 14
+      - type: send_sms
+        template: "{{contact.first_name}}, tenemos una oferta especial para reactivar tu membresía. ¿Te interesa? Responde SÍ."
+  - name: Recordatorio vencimiento membresía
+    trigger: "custom_field.fecha_fin_membresia approaching 7 days"
+    steps:
+      - type: send_sms
+        template: "Tu membresía vence en 7 días. Renueva ahora y obtén un 10% de descuento. 💪"
+
+forms:
+  - name: Registro Prospecto Gym
+    fields:
+      - name: nombre
+        type: text
+        required: true
+      - name: telefono
+        type: phone
+        required: true
+      - name: email
+        type: email
+      - name: objetivo
+        type: select
+        from: Objetivo Fitness
+      - name: horario
+        type: select
+        from: Horario Preferido
+      - name: condiciones_medicas
+        type: textarea
+
+knowledge_base:
+  initial_docs:
+    - title: Guía de retención de miembros
+      content: |
+        # Estrategias de Retención de Miembros
+
+        ## Señales de Riesgo de Cancelación
+        1. No asiste en 14+ días
+        2. Redujo frecuencia de visitas 50%+
+        3. Pregunta por cancelación/pausa
+        4. No interactúa con comunicaciones
+
+        ## Acciones Preventivas
+        - Check-in personal del entrenador
+        - Invitación a clase grupal nueva
+        - Oferta de pausa temporal vs cancelación
+        - Descuento de retención (máx 20%)
+
+        ## Métricas Clave
+        - Tasa de retención objetivo: >80% mensual
+        - Tiempo promedio de vida del miembro: 8 meses
+        - Costo de adquisición vs retención: 5:1

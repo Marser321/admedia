@@ -1,0 +1,17 @@
+# Test Snapshot — Rubro de prueba
+# Solo para validar que deploy_snapshot lee y parsea correctamente.
+
+name: Rubro de Prueba
+description: >
+  Rubro mínimo para tests automatizados.
+  No usar en producción.
+version: 1
+
+custom_fields:
+  - name: Campo de Prueba
+    type: text
+
+tags:
+  - name: test-tag
+    color: blue
+    description: Tag de prueba

@@ -1,0 +1,20 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/auto-lesson",
+      "schedule": "*/30 * * * *"
+    },
+    {
+      "path": "/api/cron/skill-gap-detection",
+      "schedule": "0 4 * * 1"
+    },
+    {
+      "path": "/api/cron/learning-collector",
+      "schedule": "0 5 * * 1"
+    },
+    {
+      "path": "/api/cron/learning-proposer",
+      "schedule": "0 6 * * 1"
+    }
+  ]
+}

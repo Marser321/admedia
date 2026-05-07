@@ -1,0 +1,8 @@
+{
+  "id": "snapshots-base",
+  "title": "Configuración de Snapshots",
+  "steps": [
+    { "target": "sidebar-snapshots", "text": "Haz clic aquí para ver el catálogo." },
+    { "target": "btn-deploy", "text": "Selecciona un snapshot y presiona desplegar." }
+  ]
+}

@@ -1,0 +1,26 @@
+name: Security Audit
+on:
+  schedule:
+    - cron: "0 0 * * 0" # Weekly on Sunday
+  workflow_dispatch:
+
+jobs:
+  audit:
+    name: NPM Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      
+      - name: Run audit
+        run: npm audit --audit-level=critical
+        
+      - name: Notify on critical vulnerability
+        if: failure()
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+          SLACK_TITLE: "🚨 Vulnerabilidades Críticas Detectadas"
+          SLACK_MESSAGE: "Se encontraron vulnerabilidades críticas en las dependencias. Ejecuta 'npm audit fix' localmente."
+          SLACK_COLOR: "#ff0000"

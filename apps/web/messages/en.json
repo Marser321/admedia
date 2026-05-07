@@ -1,0 +1,19 @@
+{
+  "Analytics": {
+    "title": "Analytics Dashboard",
+    "apiActivity": "API Activity",
+    "successVsErrors": "Success vs Errors",
+    "success": "Success",
+    "errors": "Errors",
+    "aiAgentPerformance": "AI Agent Performance",
+    "skillInvocations": "Skill Invocations",
+    "invocations": "Invocations",
+    "latency": "Latency",
+    "avgResponseTimeMs": "Average Response Time (ms)",
+    "effectiveness": "Effectiveness",
+    "successVsErrorsBySkill": "Success vs Errors by Skill",
+    "roi": "Business Impact",
+    "timeSaved": "Time Saved",
+    "actionsTaken": "Actions Taken"
+  }
+}

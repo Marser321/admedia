@@ -1,0 +1,35 @@
+name: Smoke Test (Daily GHL Ping)
+on:
+  schedule:
+    - cron: "0 6 * * *"  # 6am UTC daily
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    name: GHL API Health Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          
+      - name: Install dependencies
+        run: npm install
+        
+      - name: Run GHL Smoke Test
+        run: npm run smoke --workspace=@inteligencia/core
+        env:
+          GHL_API_KEY: ${{ secrets.GHL_API_KEY }}
+          GHL_LOCATION_ID: ${{ secrets.GHL_LOCATION_ID }}
+          
+      - name: Notify on failure
+        if: failure()
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+          SLACK_TITLE: "🔥 GHL API Smoke Test Failed"
+          SLACK_MESSAGE: "El ping diario a GoHighLevel falló. Revisa los logs en GitHub Actions y el estado de la API GHL."
+          SLACK_COLOR: "#df2a2a"

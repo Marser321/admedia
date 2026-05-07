@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "updatedAt": "2026-05-05T21:10:00Z",
+  "categories": [
+    {
+      "id": "pipelines",
+      "label": "Pipelines y Oportunidades",
+      "ghlPath": "Sales > Opportunities",
+      "tutorials": [
+        {
+          "id": "create-pipeline",
+          "title": "Cómo crear un Pipeline",
+          "description": "Guía paso a paso para definir un nuevo embudo de ventas en GHL.",
+          "steps": [
+            { "image": "/visual-mapping/pipelines/sidebar.png", "caption": "Navega a Sales y luego a Opportunities en el menú lateral izquierdo." },
+            { "image": "/visual-mapping/pipelines/create-modal.png", "caption": "Haz click en el botón '+ New Pipeline' ubicado en la esquina superior derecha." },
+            { "image": "/visual-mapping/pipelines/stages-config.png", "caption": "Define los nombres de tus etapas (ej: Lead, Contactado, Cierre) y guarda los cambios." }
+          ]
+        },
+        {
+          "id": "move-opportunity",
+          "title": "Mover Oportunidades",
+          "description": "Cómo arrastrar y soltar leads entre etapas.",
+          "steps": [
+            { "image": "/visual-mapping/opportunities/move.png", "caption": "Mantén presionada la tarjeta del lead y arrástrala a la siguiente columna para actualizar su estado." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workflows",
+      "label": "Automatizaciones (Workflows)",
+      "ghlPath": "Automation > Workflows",
+      "tutorials": [
+        {
+          "id": "create-workflow",
+          "title": "Crear un Workflow desde cero",
+          "description": "Inicia una nueva automatización basada en disparadores.",
+          "steps": [
+            { "image": "/visual-mapping/workflows/start.png", "caption": "Click en 'Create Workflow' y selecciona 'Start from scratch' para tener control total." }
+          ]
+        }
+      ]
+    }
+  ]
+}

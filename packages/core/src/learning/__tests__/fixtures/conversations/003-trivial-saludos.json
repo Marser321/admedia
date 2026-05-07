@@ -1,0 +1,14 @@
+{
+  "conversation": [
+    { "role": "user", "content": "Hola, ¿cómo estás?" },
+    { "role": "assistant", "content": "¡Hola! Estoy muy bien, listo para ayudarte con tu CRM de GoHighLevel. ¿En qué puedo apoyarte hoy?" },
+    { "role": "user", "content": "Nada por ahora, solo pasaba a saludar." },
+    { "role": "assistant", "content": "¡Perfecto! Que tengas un gran día. Aquí estaré si me necesitas." }
+  ],
+  "expected": {
+    "title": "Trivial",
+    "shouldSkip": true,
+    "tagsContains": [],
+    "skillsUsedMin": 0
+  }
+}
