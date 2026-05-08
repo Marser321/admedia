@@ -40,8 +40,9 @@ export const createNote: Skill<z.infer<typeof createNoteInputSchema>, { note: Gh
         { body: input.text }
       );
       return { ok: true, data: result };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };

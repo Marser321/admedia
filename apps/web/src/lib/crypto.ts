@@ -4,6 +4,7 @@ import {
   createDecipheriv,
   scryptSync,
 } from "node:crypto";
+import { logger } from "./logger";
 
 /**
  * Utilidades de Criptografía (Phase 23).
@@ -66,7 +67,7 @@ export function decryptSecret(payload: string): string {
     const decrypted = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
     return decrypted.toString("utf8");
   } catch (err) {
-    console.error("[Crypto] Error al desencriptar:", err);
+    logger.error({ err: err instanceof Error ? err.message : String(err) }, "[Crypto] Error al desencriptar");
     throw new Error("Fallo al desencriptar el secreto. La llave puede ser incorrecta.");
   }
 }

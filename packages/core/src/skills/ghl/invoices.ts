@@ -59,8 +59,9 @@ export const listInvoices: Skill<z.infer<typeof listInvoicesInputSchema>, { invo
         query
       );
       return { ok: true, data: { invoices: result.invoices || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -92,8 +93,9 @@ export const createInvoice: Skill<z.infer<typeof createInvoiceInputSchema>, { in
         { ...input, altId: ctx.locationId, altType: "location" }
       );
       return { ok: true, data: result };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };

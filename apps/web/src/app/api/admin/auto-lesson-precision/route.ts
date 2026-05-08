@@ -14,6 +14,7 @@ import { getAuthedSession } from "@/lib/auth-guard";
 import { count, eq, sql } from "drizzle-orm";
 import { isMissingSqliteTableError } from "@/lib/db/ensure-app-schema";
 import { logger } from "@/lib/logger";
+import { queryAll } from "@/lib/db/query-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -36,29 +37,42 @@ export async function GET() {
       .from(autoLessonMetrics)
       .groupBy(autoLessonMetrics.closeReason);
 
-    // En SQLite (.all() es necesario), en Postgres es await directo
-    const stats = await ('all' in query ? (query as any).all() : query);
+    interface PrecisionStat {
+      closeReason: string;
+      total: number;
+      approved: number | null;
+      rejected: number | null;
+      wrongTrigger: number | null;
+    }
+    interface PrecisionReportRow extends PrecisionStat {
+      processed: number;
+      precision: number;
+      recommendation: "REVISE_THRESHOLD" | "STABLE" | "MONITOR";
+    }
 
-    const report = stats.map((s: any) => {
+    const stats = (await queryAll(query)) as PrecisionStat[];
+
+    const report: PrecisionReportRow[] = stats.map((s) => {
       const processed = (s.approved || 0) + (s.rejected || 0) + (s.wrongTrigger || 0);
       const precision = processed > 0 ? (s.approved || 0) / processed : 0;
-      
+
       return {
         ...s,
         processed,
         precision: Math.round(precision * 100) / 100,
-        recommendation: precision < 0.6 ? "REVISE_THRESHOLD" : precision > 0.9 ? "STABLE" : "MONITOR"
+        recommendation: precision < 0.6 ? "REVISE_THRESHOLD" : precision > 0.9 ? "STABLE" : "MONITOR",
       };
     });
 
     return NextResponse.json({
       report,
       summary: {
-        totalExtracted: report.reduce((acc: number, r: any) => acc + r.total, 0),
-        averagePrecision: report.length > 0 
-          ? Math.round((report.reduce((acc: number, r: any) => acc + r.precision, 0) / report.length) * 100) / 100
-          : 0
-      }
+        totalExtracted: report.reduce((acc, r) => acc + r.total, 0),
+        averagePrecision:
+          report.length > 0
+            ? Math.round((report.reduce((acc, r) => acc + r.precision, 0) / report.length) * 100) / 100
+            : 0,
+      },
     });
 
   } catch (error) {

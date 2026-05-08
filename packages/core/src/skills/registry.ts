@@ -14,6 +14,7 @@
  */
 
 import type { Role, SessionContext, Skill, SkillDeps, SkillResult } from "./types.js";
+import { logger } from "../logger.js";
 import {
   buildFunctionDeclaration,
   type GeminiFunctionDeclaration,
@@ -32,7 +33,7 @@ export class SkillsRegistry {
     if (skill.aliases) {
       for (const alias of skill.aliases) {
         if (this.skills.has(alias)) {
-          console.warn(`Alias '${alias}' de la skill '${skill.name}' ya está ocupado por otra skill. Saltando.`);
+          logger.warn({ alias, skill: skill.name }, "Alias de skill ya ocupado por otra skill — saltando");
           continue;
         }
         this.skills.set(alias, skill);

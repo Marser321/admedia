@@ -15,20 +15,24 @@
     <ref id="D-16" reason="Visual mapping y tutoriales deben seguir siendo coherentes." />
   </decisions_referenced>
   <context>
-    Delta 26/27/28 cerrado con baseline verde. La fase activa convierte ese baseline en robustez
-    de producto: QA visual con datos reales, snapshots/cases/brain/settings, traduccion editorial
-    incremental y limpieza de logs residuales.
+    Delta 26/27/28 cerrado con baseline verde. La consola interna V1 queda orientada a preview
+    Vercel: snapshots, cases/brain/settings, webhooks cola/cron, health/admin, Phase 33 y
+    generacion IA multi-proveedor para tareas de texto. Produccion sigue bloqueada hasta validar
+    Vercel Protection y envs reales.
   </context>
   <tasks>
-    <task id="T-ROB-01" status="todo"><title>Auditar QA visual con datos reales</title></task>
-    <task id="T-ROB-02" status="todo"><title>Robustecer snapshots UI y flujo deploy/customize</title></task>
-    <task id="T-ROB-03" status="todo"><title>Robustecer cases/brain learning loop</title></task>
-    <task id="T-ROB-04" status="todo"><title>Robustecer settings GHL</title></task>
+    <task id="T-ROB-01" status="done"><title>Auditar QA visual con datos reales</title></task>
+    <task id="T-ROB-02" status="done"><title>Robustecer snapshots UI y flujo deploy/customize</title></task>
+    <task id="T-ROB-03" status="done"><title>Robustecer cases/brain learning loop</title></task>
+    <task id="T-ROB-04" status="done"><title>Robustecer settings GHL</title></task>
     <task id="T-ROB-05" status="todo"><title>Expandir traduccion editorial incremental</title></task>
-    <task id="T-ROB-06" status="todo"><title>Re-auditar logs residuales actuales</title></task>
+    <task id="T-ROB-06" status="done"><title>Re-auditar logs residuales actuales</title></task>
+    <task id="T-ROB-07" status="done"><title>Pulir heading accesible de cases</title></task>
   </tasks>
   <reference>plans/ROBUSTEZ-BACKLOG-2026-05-06.md</reference>
   <audit>docs/audits/AUDIT-ROBUSTEZ-PRODUCTO-2026-05-06.md</audit>
+  <audit>docs/audits/MVP-CHECKPOINT-AUDIT-2026-05-08.md</audit>
+  <audit>docs/audits/TODO-LOGS-ROBUSTEZ-2026-05-08.md</audit>
 </plan>
 
 <plan phase="delta-2026-05-06" name="Stabilization Delta" status="closed" generated="2026-05-06" owner="Codex">

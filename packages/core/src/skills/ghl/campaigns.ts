@@ -61,8 +61,9 @@ export const listCampaigns: Skill<z.infer<typeof listCampaignsInputSchema>, { ca
         { locationId: ctx.locationId, status: input.status }
       );
       return { ok: true, data: { campaigns: result.campaigns || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -85,8 +86,9 @@ export const listLinks: Skill<z.infer<typeof listLinksInputSchema>, { links: Ghl
         { locationId: ctx.locationId }
       );
       return { ok: true, data: { links: result.links || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };

@@ -10,8 +10,10 @@ import { NextResponse } from "next/server";
 import { getAuthedSession, handleAuthError, AuthError } from "@/lib/auth-guard";
 import { cacheGet, cacheSet } from "@/lib/cache";
 import { listAllSnapshots } from "@/lib/snapshot-loader";
+import { logger } from "@/lib/logger";
+import { withMetrics } from "@/lib/metrics";
 
-export async function GET(req: Request) {
+async function getHandler(_req: Request) {
   try {
     const session = await getAuthedSession();
     
@@ -36,7 +38,9 @@ export async function GET(req: Request) {
       return handleAuthError(error);
     }
     const message = error instanceof Error ? error.message : String(error);
-    console.error("GET /api/snapshots/list error:", message);
+    logger.error({ err: message }, "GET /api/snapshots/list error");
     return NextResponse.json({ snapshots: [], base: [], custom: [], error: message }, { status: 500 });
   }
 }
+
+export const GET = withMetrics(getHandler, "/api/snapshots/list");

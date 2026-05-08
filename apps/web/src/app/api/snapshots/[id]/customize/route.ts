@@ -31,6 +31,7 @@ import {
   AuthError,
 } from "@/lib/auth-guard";
 import { loadSnapshotById, isCustomId, stripCustomPrefix } from "@/lib/snapshot-loader";
+import { logger } from "@/lib/logger";
 
 const customizeBodySchema = z.object({
   name: z.string().min(2).max(120),
@@ -141,7 +142,7 @@ export async function POST(
       return handleAuthError(error);
     }
     const message = error instanceof Error ? error.message : String(error);
-    console.error("POST /api/snapshots/[id]/customize error:", message);
+    logger.error({ err: message }, "POST /api/snapshots/[id]/customize error");
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

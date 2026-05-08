@@ -20,6 +20,7 @@ import {
 } from "@/lib/auth-guard";
 import { isMissingSqliteTableError } from "@/lib/db/ensure-app-schema";
 import { logger } from "@/lib/logger";
+import { queryAll } from "@/lib/db/query-helpers";
 
 export async function GET(req: Request) {
   try {
@@ -49,7 +50,7 @@ export async function GET(req: Request) {
         )
         .orderBy(desc(lessons.createdAt));
       
-      allLessons = await ('all' in query ? (query as any).all() : query);
+      allLessons = await queryAll(query);
     } else {
       // Internal without filter: show all
       const query = db
@@ -61,22 +62,28 @@ export async function GET(req: Request) {
         .leftJoin(autoLessonMetrics, eq(lessons.sourceConversationId, autoLessonMetrics.conversationId))
         .orderBy(desc(lessons.createdAt));
       
-      allLessons = await ('all' in query ? (query as any).all() : query);
+      allLessons = await queryAll(query);
     }
 
     // Parse JSON fields and flatten
-    const parsed = (allLessons as any[]).map(({ lesson: l, metric: m }: any) => ({
+    interface LessonWithMetric {
+      lesson: typeof lessons.$inferSelect;
+      metric: typeof autoLessonMetrics.$inferSelect | null;
+    }
+    const parsed = (allLessons as LessonWithMetric[]).map(({ lesson: l, metric: m }) => ({
       ...l,
       stepsApplied: JSON.parse(l.stepsApplied || "[]"),
       skillsUsed: JSON.parse(l.skillsUsed || "[]"),
       risks: JSON.parse(l.risks || "[]"),
       tags: JSON.parse(l.tags || "[]"),
       // Phase 19 metadata
-      autoMetric: m ? {
-        closeReason: m.closeReason,
-        semanticSignals: JSON.parse(m.semanticSignals || "[]"),
-        curatorAction: m.curatorAction
-      } : null
+      autoMetric: m
+        ? {
+            closeReason: m.closeReason,
+            semanticSignals: JSON.parse(m.semanticSignals || "[]"),
+            curatorAction: m.curatorAction,
+          }
+        : null,
     }));
 
     return NextResponse.json({ lessons: parsed });

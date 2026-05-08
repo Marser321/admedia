@@ -23,8 +23,8 @@ vi.mock("@inteligencia/core", async () => {
   };
 });
 
-vi.mock("@/lib/gemini-helper", () => ({
-  makeGeminiGenerator: () => vi.fn(),
+vi.mock("@/lib/text-generation", () => ({
+  makeTextGenerator: () => vi.fn(),
 }));
 
 describe("GET /api/cron/auto-lesson Smoke Test", () => {

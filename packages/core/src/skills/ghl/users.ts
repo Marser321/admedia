@@ -48,8 +48,9 @@ export const listUsers: Skill<z.infer<typeof listUsersInputSchema>, { users: Ghl
         { locationId: input.locationId || ctx.locationId }
       );
       return { ok: true, data: { users: result.users || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -70,8 +71,9 @@ export const assignUserToContact: Skill<z.infer<typeof assignUserToContactInputS
         { assignedTo: input.userId }
       );
       return { ok: true, data: { success: true } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };

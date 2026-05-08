@@ -4,11 +4,15 @@ import { GET as ready } from "@/app/api/ready/route";
 
 describe("health and readiness", () => {
   const originalGeminiKeys = process.env.GEMINI_API_KEYS;
+  const originalGroqKey = process.env.GROQ_API_KEY;
+  const originalOpenRouterKey = process.env.OPENROUTER_API_KEY;
   const originalGhlKey = process.env.GHL_API_KEY;
   const originalGhlLocation = process.env.GHL_LOCATION_ID;
 
   beforeEach(() => {
     delete process.env.GEMINI_API_KEYS;
+    delete process.env.GROQ_API_KEY;
+    delete process.env.OPENROUTER_API_KEY;
     delete process.env.GHL_API_KEY;
     delete process.env.GHL_LOCATION_ID;
   });
@@ -16,6 +20,12 @@ describe("health and readiness", () => {
   afterEach(() => {
     if (originalGeminiKeys === undefined) delete process.env.GEMINI_API_KEYS;
     else process.env.GEMINI_API_KEYS = originalGeminiKeys;
+
+    if (originalGroqKey === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = originalGroqKey;
+
+    if (originalOpenRouterKey === undefined) delete process.env.OPENROUTER_API_KEY;
+    else process.env.OPENROUTER_API_KEY = originalOpenRouterKey;
 
     if (originalGhlKey === undefined) delete process.env.GHL_API_KEY;
     else process.env.GHL_API_KEY = originalGhlKey;
@@ -39,6 +49,8 @@ describe("health and readiness", () => {
     const data = await res.json();
     expect(data.kind).toBe("readiness");
     expect(data.checks.gemini.ok).toBe(false);
+    expect(data.checks.groq.severity).toBe("warning");
+    expect(data.checks.openrouter.severity).toBe("warning");
     expect(data.checks.ghl.ok).toBe(false);
   });
 });

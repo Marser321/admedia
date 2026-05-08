@@ -56,8 +56,9 @@ export const listContactTasks: Skill<z.infer<typeof listContactTasksInputSchema>
         `/contacts/${input.contactId}/tasks`
       );
       return { ok: true, data: { tasks: result.tasks || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -79,8 +80,9 @@ export const createTask: Skill<z.infer<typeof createTaskInputSchema>, { task: Gh
         body
       );
       return { ok: true, data: result };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -102,8 +104,9 @@ export const updateTask: Skill<z.infer<typeof updateTaskInputSchema>, { task: Gh
         body
       );
       return { ok: true, data: result };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -133,8 +136,9 @@ export const deleteTask: Skill<z.infer<typeof deleteTaskInputSchema>, { success:
         `/contacts/${input.contactId}/tasks/${input.taskId}`
       );
       return { ok: true, data: { success: true } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };

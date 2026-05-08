@@ -4,6 +4,7 @@ import { securityEvents, users } from "@/lib/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { isMissingSqliteTableError } from "@/lib/db/ensure-app-schema";
+import { queryAll } from "@/lib/db/query-helpers";
 
 export async function GET() {
   const session = await auth();
@@ -12,7 +13,7 @@ export async function GET() {
   }
 
   try {
-    const events = await db
+    const events = await queryAll(db
       .select({
         id: securityEvents.id,
         type: securityEvents.type,
@@ -27,7 +28,7 @@ export async function GET() {
       .leftJoin(users, eq(securityEvents.userId, users.id))
       .orderBy(desc(securityEvents.createdAt))
       .limit(100)
-      .all();
+    );
 
     return NextResponse.json(events);
   } catch (error: unknown) {

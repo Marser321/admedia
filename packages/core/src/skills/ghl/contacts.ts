@@ -72,8 +72,9 @@ export const searchContacts: Skill<z.infer<typeof searchContactsInputSchema>, { 
         { locationId: ctx.locationId, query: input.query, limit: input.limit }
       );
       return { ok: true, data: { contacts: result.contacts || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -93,8 +94,9 @@ export const getContact: Skill<z.infer<typeof getContactInputSchema>, { contact:
         `/contacts/${input.contactId}`,
       );
       return { ok: true, data: result };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -125,8 +127,9 @@ export const createContact: Skill<z.infer<typeof createContactInputSchema>, { co
         { ...input, locationId: ctx.locationId }
       );
       return { ok: true, data: result };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -158,8 +161,9 @@ export const updateContact: Skill<z.infer<typeof updateContactInputSchema>, { co
         body
       );
       return { ok: true, data: result };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -189,8 +193,9 @@ export const deleteContact: Skill<z.infer<typeof deleteContactInputSchema>, { su
         `/contacts/${input.contactId}`
       );
       return { ok: true, data: { success: true } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -219,8 +224,9 @@ export const getContactHistory: Skill<z.infer<typeof getContactHistoryInputSchem
           tasks: (tasks as any)?.tasks || [],
         },
       };
-    } catch (err: any) {
-      return { ok: false, error: `Error al obtener historia del contacto: ${err.message}` };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: `Error al obtener historia del contacto: ${message}` };
     }
   },
 };

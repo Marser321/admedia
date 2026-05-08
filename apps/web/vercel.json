@@ -1,4 +1,8 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "cd ../.. && npm install",
+  "buildCommand": "cd ../.. && npm run build:web",
   "crons": [
     {
       "path": "/api/cron/auto-lesson",
@@ -15,6 +19,18 @@
     {
       "path": "/api/cron/learning-proposer",
       "schedule": "0 6 * * 1"
+    },
+    {
+      "path": "/api/cron/cleanup",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/daily-briefing",
+      "schedule": "0 11 * * *"
+    },
+    {
+      "path": "/api/cron/webhooks/retry",
+      "schedule": "*/10 * * * *"
     }
   ]
 }

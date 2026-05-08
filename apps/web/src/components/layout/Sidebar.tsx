@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAppState } from "@/context/AppStateContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ActiveClientCard } from "./ActiveClientCard";
 
 const navItems = [
   { name: "Casos Activos", href: "/cases", icon: MessageSquare, exact: false, section: "operations" },
@@ -31,6 +32,8 @@ const navItems = [
 
 const adminItems = [
   { name: "Panel Admin", href: "/admin", icon: BarChart3, exact: false },
+  { name: "Deployments", href: "/admin/deployments", icon: LayoutTemplate, exact: false },
+  { name: "Métricas API", href: "/admin/metrics", icon: BarChart3, exact: false },
   { name: "Skill Gaps", href: "/admin/skill-gaps", icon: Bot, exact: false },
   { name: "Learning Pipeline", href: "/admin/learning-pipeline", icon: Sparkles, exact: false },
   { name: "Seguridad", href: "/admin/security", icon: ShieldCheck, exact: false },
@@ -88,6 +91,9 @@ export function Sidebar() {
         </div>
         <p className="text-[10px] text-indigo-400/80 mt-1 uppercase tracking-[0.2em] font-black">AD Media Solution</p>
       </div>
+
+      {/* Cliente activo (T-33.1) — siempre visible para evitar deploys a la cuenta equivocada */}
+      <ActiveClientCard locale={locale} />
 
       {/* Navegación Principal */}
       <nav className="flex-1 p-4 space-y-7 overflow-y-auto custom-scrollbar">

@@ -1,9 +1,23 @@
 # PHASE 25 — Performance & Observability
 
-> **Estado**: ✅ closed (Optimización y observabilidad completadas)
+> **Estado**: 🟡 **PARTIAL** (re-abierta tras audit Opus 2026-05-05)
 > **Predecesoras**: PHASE-22 (CI básico) + PHASE-23 (audit log)
 > **Owner sugerido**: L2 mostly
 > **Decisiones referenciadas**: D-AUD (multi-tenant), D-08
+
+## ⚠️ Estado real (audit Opus)
+
+Lo que está hecho:
+- ✅ T-25.1 logger Pino — base instalada en `apps/web/src/lib/logger.ts` y `packages/core/src/lib/logger.ts`. **Opus completó el reemplazo en 10 archivos críticos** (api/snapshots/*, api/action-logs, api/cron/daily-briefing, lib/learning-pipeline/{collector,proposer}, lib/skill-suggestions/detector, lib/crypto).
+- ✅ T-25.4 LRU cache: `apps/web/src/lib/cache.ts` operativo.
+- ✅ Tabla `request_metric` definida en schema.
+
+Lo que queda pendiente (movido a PHASE-28):
+- ⚠️ ~30 `console.X` residuales en archivos no críticos (T-28.1).
+- ❌ Tabla `request_metric` NUNCA se popula — falta middleware de captura (T-28.3).
+- ❌ UI `/admin/metrics` no implementada (T-28.4).
+- ❌ Sentry config no creado (T-25.5 sigue todo).
+- ❌ Request ID propagation parcial (T-25.2 — implementado en chat/route pero no en otras).
 
 ---
 

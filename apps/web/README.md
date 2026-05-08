@@ -1,42 +1,45 @@
-# Inteligencia GHL — Web App
+# Inteligencia CRM - Web App
 
-Esta es la interfaz web para el agente de inteligencia de AD Media Solution.
+Interfaz web Next.js para el agente de inteligencia de AD Media Solution.
 
 ## Stack
-- **Framework**: Next.js 15 (App Router)
-- **Estilo**: Tailwind CSS + shadcn/ui
-- **Auth**: Auth.js (NextAuth) v5
-- **DB**: Drizzle ORM + SQLite (local) / Postgres (prod)
-- **Motor**: `@inteligencia/core`
 
-## Setup Local
+- Framework: Next.js 16 App Router
+- Estilo: Tailwind CSS 3.4 + shadcn/ui
+- Auth objetivo: InsForge Auth via `AUTH_BACKEND=insforge`
+- Datos objetivo: InsForge BaaS via `src/lib/insforge` y `src/lib/data`
+- Auth/datos actuales: NextAuth + Drizzle durante la transicion
+- Motor: `@inteligencia/core`
 
-1. Copia el `.env.example` a `.env`:
+## Setup local
+
+1. Copiar variables:
    ```bash
-   cp .env.example .env
+   cp apps/web/.env.example apps/web/.env
    ```
-2. Instala dependencias (desde el root):
+2. Instalar dependencias desde el root:
    ```bash
    npm install
    ```
-3. Ejecuta las migraciones de DB:
+3. Mientras dure la transicion Drizzle:
    ```bash
-   npm run db:push
+   npm run db:push --workspace=web
+   npm run db:seed --workspace=web
    ```
-4. Seed del usuario administrador interno:
-   ```bash
-   npx tsx scripts/seed-admin.ts
-   ```
-5. Inicia el servidor de desarrollo:
+4. Iniciar desarrollo:
    ```bash
    npm run dev:web
    ```
 
-## Usuarios de prueba (Seed)
-- **Admin**: `admin@admedia.com` / `admin_password_123`
+## Produccion
 
-## Estructura
-- `src/auth.ts`: Configuración de autenticación (Internos + GHL OAuth).
-- `src/middleware.ts`: Middleware de protección de rutas y RBAC.
-- `src/app/api/chat`: Endpoint que conecta la web con el motor de IA.
-- `src/lib/db`: Configuración y schema de Drizzle.
+El proyecto Vercel de la web debe usar `apps/web` como Root Directory para detectar Next.js, pero ejecutar instalacion y build desde el root del monorepo:
+
+```bash
+cd ../.. && npm install
+cd ../.. && npm run build:web
+```
+
+El pipeline productivo usa `.github/workflows/vercel-prebuilt.yml`, `vercel@51.6.1` y despliegue `--prebuilt` despues de lint, typecheck, tests, validacion visual y smoke checks.
+
+La documentacion InsForge debe consultarse via MCP antes de editar integraciones InsForge. Mantener `AUTH_BACKEND=nextauth` hasta completar login UI y reemplazar las rutas restantes.

@@ -32,9 +32,41 @@ interface SmokeResult {
   error?: string;
 }
 
+interface SmokeReport {
+  ok: boolean;
+  results?: SmokeResult[];
+  summary?: {
+    total: number;
+    ok: number;
+    errored: number;
+    skipped: number;
+    timestamp?: string;
+    locationId?: string;
+  };
+  totals?: { total: number; ok: number; error: number; skipped: number };
+  lastRunAt?: string;
+}
+
+interface PrecisionReportRow {
+  closeReason: string;
+  total: number;
+  approved: number | null;
+  rejected: number | null;
+  wrongTrigger: number | null;
+  processed: number;
+  precision: number;
+  recommendation: "REVISE_THRESHOLD" | "STABLE" | "MONITOR";
+}
+
+interface PrecisionData {
+  report: PrecisionReportRow[];
+  summary: { totalExtracted: number; averagePrecision: number };
+  warning?: string;
+}
+
 export default function HealthPage() {
-  const [data, setData] = useState<any>(null);
-  const [precisionData, setPrecisionData] = useState<any>(null);
+  const [data, setData] = useState<SmokeReport | null>(null);
+  const [precisionData, setPrecisionData] = useState<PrecisionData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState("");
@@ -245,7 +277,7 @@ export default function HealthPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50">
-                      {precisionData?.report?.map((r: any) => (
+                      {precisionData?.report?.map((r) => (
                         <tr key={r.closeReason} className="text-xs font-bold">
                           <td className="px-6 py-4 text-slate-900 uppercase tracking-tighter">{r.closeReason}</td>
                           <td className="px-6 py-4 text-slate-500">{r.processed}</td>
@@ -285,7 +317,7 @@ export default function HealthPage() {
                <div>
                   <h4 className="text-lg font-black text-slate-900">IA Self-Improvement</h4>
                   <p className="text-xs text-slate-500 max-w-[240px] mx-auto font-medium leading-relaxed">
-                    Precisión global: <span className="text-purple-600 font-bold">{precisionData?.summary?.averagePrecision * 100 || 0}%</span>. 
+                    Precisión global: <span className="text-purple-600 font-bold">{(precisionData?.summary?.averagePrecision ?? 0) * 100}%</span>.
                     El sistema ajusta automáticamente sus umbrales basados en el feedback de los curadores.
                   </p>
                </div>

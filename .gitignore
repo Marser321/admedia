@@ -7,3 +7,5 @@ dist
 ._*
 coverage
 .turbo
+apps/web/dev-server*.log
+apps/web/dev-server*.pid

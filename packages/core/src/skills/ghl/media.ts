@@ -26,8 +26,9 @@ export const getMediaLibrary: Skill<GetMediaLibraryInput, any> = {
         altId: ctx.locationId,
       });
       return { ok: true, data };
-    } catch (err: any) {
-      return { ok: false, error: `Error al obtener librería multimedia: ${err.message}` };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: `Error al obtener librería multimedia: ${message}` };
     }
   },
 };

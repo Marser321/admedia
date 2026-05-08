@@ -1,7 +1,33 @@
 import { db } from "../db";
 import { actionLogs, skillUsageMetrics } from "../db/schema";
-import { and, eq, gte, sql, count, sum } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import { findReformulations } from "./reformulation-detector";
+import { queryAll } from "../db/query-helpers";
+import { logger } from "../logger";
+
+type SkillStat = {
+  skillName: string | null;
+  invocations: number;
+  successes: number;
+  errors: number;
+  totalDuration: number;
+};
+
+type RawToolLog = {
+  params: string | null;
+  status: "success" | "error" | "pending" | null;
+  duration: number | null;
+};
+
+function extractSkillName(params: string | null): string | null {
+  if (!params) return null;
+  try {
+    const parsed = JSON.parse(params) as { skillName?: unknown };
+    return typeof parsed.skillName === "string" ? parsed.skillName : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Colector de Telemetría Semanal (Uroboros V2).
@@ -11,22 +37,39 @@ export async function runWeeklyCollection() {
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   const todayStr = new Date().toISOString().split("T")[0];
 
-  console.log(`[LearningCollector] Iniciando recolección para la semana previa a ${todayStr}`);
+  logger.info({ targetWeekEnd: todayStr }, "[LearningCollector] Iniciando recolección semanal");
 
   // 1. Estadísticas de uso de skills desde action_logs
   // Filtramos por TOOL_EXEC (ejecución de skills)
-  const stats = await db
+  const rawToolLogs = await queryAll<RawToolLog>(db
     .select({
-      skillName: sql<string>`json_extract(${actionLogs.params}, '$.skillName')`,
-      invocations: count(),
-      successes: sum(sql`CASE WHEN ${actionLogs.status} = 'success' THEN 1 ELSE 0 END`),
-      errors: sum(sql`CASE WHEN ${actionLogs.status} = 'error' THEN 1 ELSE 0 END`),
-      totalDuration: sum(actionLogs.duration)
+      params: actionLogs.params,
+      status: actionLogs.status,
+      duration: actionLogs.duration,
     })
     .from(actionLogs)
     .where(and(eq(actionLogs.type, "TOOL_EXEC"), gte(actionLogs.createdAt, weekAgo)))
-    .groupBy(sql`json_extract(${actionLogs.params}, '$.skillName')`)
-    .all();
+  );
+
+  const statMap = new Map<string, SkillStat>();
+  for (const log of rawToolLogs) {
+    const skillName = extractSkillName(log.params);
+    if (!skillName) continue;
+    const current = statMap.get(skillName) ?? {
+      skillName,
+      invocations: 0,
+      successes: 0,
+      errors: 0,
+      totalDuration: 0,
+    };
+    current.invocations++;
+    if (log.status === "success") current.successes++;
+    if (log.status === "error") current.errors++;
+    current.totalDuration += Number(log.duration ?? 0);
+    statMap.set(skillName, current);
+  }
+
+  const stats = [...statMap.values()];
 
   for (const s of stats) {
     if (!s.skillName) continue;
@@ -69,11 +112,9 @@ export async function runWeeklyCollection() {
       const params = JSON.parse(lastTool.params || "{}");
       const skillName = params.skillName;
       if (skillName) {
-        await db.run(sql`
-          UPDATE skill_usage_metric 
-          SET reformulations_after = reformulations_after + 1 
-          WHERE skill_name = ${skillName} AND date = ${todayStr}
-        `);
+        await db.update(skillUsageMetrics)
+          .set({ reformulationsAfter: sql`${skillUsageMetrics.reformulationsAfter} + 1` })
+          .where(and(eq(skillUsageMetrics.skillName, skillName), eq(skillUsageMetrics.date, todayStr)));
       }
     }
   }

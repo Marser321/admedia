@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { conversations, messages, actionLogs } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { getAuthedSession, validateLocationOwnership, handleAuthError, AuthError } from "@/lib/auth-guard";
+import { queryAll, queryFirst } from "@/lib/db/query-helpers";
 
 export async function GET(
   req: Request,
@@ -13,11 +14,11 @@ export async function GET(
     const session = await getAuthedSession();
 
     // 1. Fetch conversation
-    const conversation = await db
+    const conversation = await queryFirst<typeof conversations.$inferSelect>(db
       .select()
       .from(conversations)
       .where(eq(conversations.id, id))
-      .get();
+    );
 
     if (!conversation) {
       return NextResponse.json({ error: "Conversación no encontrada" }, { status: 404 });
@@ -28,18 +29,18 @@ export async function GET(
 
     // 3. Fetch messages and action logs in parallel
     const [msgs, logs] = await Promise.all([
-      db
+      queryAll<typeof messages.$inferSelect>(db
         .select()
         .from(messages)
         .where(eq(messages.conversationId, id))
         .orderBy(asc(messages.createdAt))
-        .all(),
-      db
+      ),
+      queryAll<typeof actionLogs.$inferSelect>(db
         .select()
         .from(actionLogs)
         .where(eq(actionLogs.conversationId, id))
         .orderBy(asc(actionLogs.createdAt))
-        .all(),
+      ),
     ]);
 
     return NextResponse.json({

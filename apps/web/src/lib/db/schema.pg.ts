@@ -271,3 +271,18 @@ export const snapshotDrafts = pgTable("snapshot_draft", {
 }, (table) => ({
   locSnapshotIdx: uniqueIndex("loc_snapshot_idx").on(table.locationId, table.baseSnapshotId),
 }));
+
+// --- Phase 33 T-33.1B: Saved Locations (multi-cliente switch rápido) ---
+
+export const savedLocations = pgTable("saved_location", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  locationId: text("location_id").notNull(),
+  label: text("label").notNull(),
+  ghlAccessToken: text("ghl_access_token"),
+  isActive: boolean("is_active").default(false),
+  createdAt: timestamp("created_at", { mode: "date" }).$defaultFn(() => new Date()),
+  lastUsedAt: timestamp("last_used_at", { mode: "date" }).$defaultFn(() => new Date()),
+}, (table) => ({
+  userLocIdx: uniqueIndex("saved_loc_user_loc_idx").on(table.userId, table.locationId),
+}));

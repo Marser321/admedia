@@ -57,7 +57,7 @@ describe("POST /api/webhooks/ghl ingest integration", () => {
     delete process.env.TEST_GHL_WEBHOOK_PRIVATE_KEY;
   });
 
-  it("persists a signed event before background dispatch", async () => {
+  it("persists a signed event for cron retry processing", async () => {
     const body = JSON.stringify({
       type: "ContactCreate",
       locationId: "loc_e2e",
@@ -70,12 +70,13 @@ describe("POST /api/webhooks/ghl ingest integration", () => {
 
     expect(res.status).toBe(200);
     const data = await res.json();
-    expect(data).toEqual({ success: true, eventId: expect.any(String) });
+    expect(data).toEqual({ success: true, eventId: expect.any(String), status: "queued" });
 
     const [event] = await db.select().from(webhookEvents).where(eq(webhookEvents.id, data.eventId));
     expect(event).toBeDefined();
     expect(event?.type).toBe("ContactCreate");
     expect(event?.locationId).toBe("loc_e2e");
     expect(event?.signature).toEqual(expect.any(String));
+    expect(event?.status).toBe("pending");
   });
 });

@@ -1,43 +1,57 @@
-import { getAuthedSession, handleAuthError, validateLocationOwnership } from "@/lib/auth-guard";
+import { z } from "zod";
+import { getAuthedSession, validateLocationOwnership } from "@/lib/auth-guard";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { encryptSecret } from "@/lib/crypto";
 import { logger } from "@/lib/logger";
+import { parseJsonBody, handleApiError } from "@/lib/validate-request";
 
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
+const ghlSettingsSchema = z.object({
+  ghlApiKey: z.string().min(10, "GHL API Key inválida (muy corta)").max(500),
+  locationId: z.string().min(1, "locationId requerido").max(100),
+});
 
 export async function POST(req: Request) {
   try {
     const session = await getAuthedSession();
-    const body = (await req.json()) as { ghlApiKey?: unknown; locationId?: unknown };
-    const { ghlApiKey, locationId } = body;
+    const { ghlApiKey, locationId } = await parseJsonBody(req, ghlSettingsSchema);
 
-    if (!isNonEmptyString(ghlApiKey) || !isNonEmptyString(locationId)) {
-      return NextResponse.json({ error: "API Key y Location ID son requeridos" }, { status: 400 });
-    }
-
+    // Multi-tenant: cliente solo puede setear su propio locationId
     validateLocationOwnership(session, locationId);
 
-    // Guardar en la base de datos para este usuario
-    await db
-      .update(users)
-      .set({
-        ghlAccessToken: encryptSecret(ghlApiKey),
-        locationId: locationId,
-      })
-      .where(eq(users.id, session.userId));
+    const existingUser = await db.query.users.findFirst({
+      where: eq(users.id, session.userId),
+    });
+    const encryptedToken = encryptSecret(ghlApiKey);
+
+    if (existingUser) {
+      await db
+        .update(users)
+        .set({
+          ghlAccessToken: encryptedToken,
+          locationId,
+        })
+        .where(eq(users.id, session.userId));
+    } else {
+      await db.insert(users).values({
+        id: session.userId,
+        email: `${session.userId}@internal.local`,
+        name: "Internal V1 Operator",
+        role: session.role,
+        ghlAccessToken: encryptedToken,
+        locationId,
+      });
+    }
+
+    logger.info(
+      { userId: session.userId, locationId },
+      "Configuración GHL actualizada",
+    );
 
     return NextResponse.json({ ok: true, message: "Configuración de GHL actualizada" });
-  } catch (error: unknown) {
-    if (error && typeof error === "object" && "statusCode" in error) {
-      return handleAuthError(error);
-    }
-    const message = error instanceof Error ? error.message : String(error);
-    logger.error({ err: message }, "Error saving GHL settings");
-    return NextResponse.json({ error: "Error al guardar la configuración" }, { status: 500 });
+  } catch (err) {
+    return handleApiError(err, "/api/settings/ghl");
   }
 }

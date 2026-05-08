@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { 
   ArrowLeft, 
   MessageSquare, 
-  History, 
   Terminal,
   Clock,
   User,
@@ -13,7 +12,8 @@ import {
   Activity,
   CheckCircle2,
   XCircle,
-  ExternalLink
+  ExternalLink,
+  Loader2
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -39,24 +39,81 @@ interface ActionLog {
   createdAt: string;
 }
 
+interface Conversation {
+  id: string;
+  title: string | null;
+  locationId: string;
+  userId: string;
+  createdAt: string | number | null;
+  lastMessageAt: string | number | null;
+  closedAt?: string | number | null;
+  closeReason?: string | null;
+}
+
+interface CaseDetailData {
+  conversation: Conversation;
+  messages: Message[];
+  actionLogs: ActionLog[];
+}
+
 export default function CaseDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
-  const [data, setData] = useState<{ conversation: any, messages: Message[], actionLogs: ActionLog[] } | null>(null);
+  const [data, setData] = useState<CaseDetailData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [extracting, setExtracting] = useState(false);
+  const [extractStatus, setExtractStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   useEffect(() => {
     fetch(`/api/cases/${id}`)
-      .then((r) => r.json())
+      .then(async (r) => {
+        const res = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          throw new Error(res.error || "No se pudo cargar el detalle del caso.");
+        }
+        return res;
+      })
       .then((res) => {
         setData(res);
+        setError(null);
         setLoading(false);
       })
       .catch((err) => {
         console.error("Error fetching case detail:", err);
+        setError(err instanceof Error ? err.message : "No se pudo cargar el detalle del caso.");
         setLoading(false);
       });
   }, [id]);
+
+  const handleExtractLesson = async () => {
+    setExtracting(true);
+    setExtractStatus(null);
+    try {
+      const res = await fetch("/api/lessons/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversationId: id }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(payload.error || "No se pudo extraer la leccion del caso.");
+      }
+      setExtractStatus({
+        type: "success",
+        message: payload.skipped
+          ? payload.message || "El caso fue revisado y no genero una leccion util."
+          : "Leccion candidata creada para revision en Cerebro.",
+      });
+    } catch (err) {
+      setExtractStatus({
+        type: "error",
+        message: err instanceof Error ? err.message : "No se pudo extraer la leccion del caso.",
+      });
+    } finally {
+      setExtracting(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -69,10 +126,21 @@ export default function CaseDetail({ params }: { params: Promise<{ id: string }>
     );
   }
 
-  if (!data?.conversation) {
+  if (error || !data?.conversation) {
     return (
       <div className="flex h-screen items-center justify-center bg-[#f8fafc]">
-        <p className="text-xl font-bold text-slate-950">Caso no encontrado</p>
+        <Card className="max-w-md border-rose-100 bg-white p-8 text-center shadow-xl shadow-slate-200/60">
+          <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+            <XCircle className="w-6 h-6" />
+          </div>
+          <p className="text-xl font-black text-slate-950">Caso no disponible</p>
+          <p className="mt-2 text-sm font-medium text-slate-500">
+            {error || "No encontramos la conversacion solicitada."}
+          </p>
+          <Button className="mt-6 rounded-xl bg-slate-900 px-6 font-bold text-white" onClick={() => router.back()}>
+            Volver
+          </Button>
+        </Card>
       </div>
     );
   }
@@ -96,11 +164,32 @@ export default function CaseDetail({ params }: { params: Promise<{ id: string }>
            <Button variant="outline" className="rounded-xl border-slate-200 text-slate-600 font-bold text-xs h-10">
               Exportar
            </Button>
-           <Button className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs h-10 px-6">
-              Cerrar y Extraer Lección
+           <Button
+             className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs h-10 px-6"
+             onClick={handleExtractLesson}
+             disabled={extracting}
+           >
+              {extracting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CheckCircle2 className="w-4 h-4 mr-2" />}
+              Cerrar y Extraer Leccion
            </Button>
         </div>
       </div>
+
+      {extractStatus && (
+        <div className={cn(
+          "mx-6 mt-4 rounded-2xl border p-4 text-sm font-bold flex items-start gap-3",
+          extractStatus.type === "success"
+            ? "bg-emerald-50 text-emerald-900 border-emerald-100"
+            : "bg-rose-50 text-rose-900 border-rose-100"
+        )}>
+          {extractStatus.type === "success" ? (
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+          ) : (
+            <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
+          )}
+          <span>{extractStatus.message}</span>
+        </div>
+      )}
 
       <div className="flex-1 flex overflow-hidden">
         {/* Chat Section */}

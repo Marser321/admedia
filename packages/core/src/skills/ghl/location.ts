@@ -23,8 +23,9 @@ export const getLocationDetails: Skill<GetLocationDetailsInput, any> = {
     try {
       const data = await ghl.request("GET", `/locations/${ctx.locationId}`);
       return { ok: true, data };
-    } catch (err: any) {
-      return { ok: false, error: `Error al obtener detalles de la ubicación: ${err.message}` };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: `Error al obtener detalles de la ubicación: ${message}` };
     }
   },
 };

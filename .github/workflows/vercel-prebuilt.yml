@@ -1,0 +1,71 @@
+name: Vercel Prebuilt Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-production-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Validate, Build, Deploy
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Lint Web
+        run: npm run lint --workspace=web
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run Core Tests
+        run: npm run test --workspace=@inteligencia/core
+
+      - name: Run Web Tests
+        run: npm run test --workspace=web
+
+      - name: Run Visual Validation
+        run: npm run validate:visual
+
+      - name: Install pinned Vercel CLI
+        run: npm install -g vercel@51.6.1
+
+      - name: Pull Vercel Production Environment
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }} --cwd apps/web
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Build Vercel Output
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }} --cwd apps/web
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Deploy Prebuilt Output
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }} --cwd apps/web)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Smoke /api/health
+        run: curl --fail --show-error --location "${{ steps.deploy.outputs.url }}/api/health"
+
+      - name: Smoke /api/ready
+        run: curl --fail --show-error --location "${{ steps.deploy.outputs.url }}/api/ready"

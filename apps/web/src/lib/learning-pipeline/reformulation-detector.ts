@@ -19,6 +19,13 @@ const REFORMULATION_MARKERS = [
   /error/i
 ];
 
+type ReformulationHit = {
+  conversationId: string;
+  userMessage: string;
+  userMessageId: string;
+  createdAt: Date | string | number;
+};
+
 export function detectReformulation(content: string): boolean {
   return REFORMULATION_MARKERS.some((rx) => rx.test(content));
 }
@@ -30,10 +37,11 @@ export function detectReformulation(content: string): boolean {
 export async function findReformulations(since: Date, db: any) {
   const { messages, actionLogs } = await import("../db/schema");
   const { and, eq, gte, sql } = await import("drizzle-orm");
+  const { queryAll } = await import("../db/query-helpers");
 
   // Buscamos mensajes de usuarios que sigan a uno del asistente
   // y que contengan marcadores de reformulación.
-  const hits = await db
+  const hits = await queryAll<ReformulationHit>(db
     .select({
       conversationId: messages.conversationId,
       userMessage: messages.content,
@@ -42,7 +50,7 @@ export async function findReformulations(since: Date, db: any) {
     })
     .from(messages)
     .where(and(eq(messages.role, "user"), gte(messages.createdAt, since)))
-    .all();
+  );
 
   const results = [];
 

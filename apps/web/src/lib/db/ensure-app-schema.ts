@@ -82,6 +82,43 @@ const APP_SCHEMA_STATEMENTS = [
     received_at INTEGER NOT NULL,
     processed_at INTEGER
   )`,
+  `CREATE TABLE IF NOT EXISTS prompt_version (
+    id TEXT PRIMARY KEY NOT NULL,
+    file_name TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    created_by TEXT REFERENCES user(id),
+    created_at INTEGER,
+    is_current INTEGER DEFAULT 0,
+    changelog TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS learning_proposal (
+    id TEXT PRIMARY KEY NOT NULL,
+    type TEXT NOT NULL,
+    target_file TEXT,
+    diff TEXT NOT NULL,
+    rationale TEXT NOT NULL,
+    evidence_json TEXT NOT NULL,
+    generated_at INTEGER,
+    status TEXT DEFAULT 'pending',
+    reject_reason TEXT,
+    reviewed_by TEXT REFERENCES user(id),
+    reviewed_at INTEGER,
+    applied_version_id TEXT
+  )`,
+  // Phase 33 T-33.1B: switch rápido entre cuentas guardadas
+  `CREATE TABLE IF NOT EXISTS saved_location (
+    id TEXT PRIMARY KEY NOT NULL,
+    user_id TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+    location_id TEXT NOT NULL,
+    label TEXT NOT NULL,
+    ghl_access_token TEXT,
+    is_active INTEGER DEFAULT 0,
+    created_at INTEGER,
+    last_used_at INTEGER
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS saved_loc_user_loc_idx ON saved_location (user_id, location_id)`,
 ];
 
 export function ensureAppSchema(sqlite: Database.Database): void {

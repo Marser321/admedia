@@ -1,25 +1,27 @@
 import { db } from "../db";
 import { learningProposals, skillUsageMetrics } from "../db/schema";
 import { and, eq, gte, sql, desc } from "drizzle-orm";
-import { makeGeminiGenerator } from "../gemini-helper";
+import { makeTextGenerator } from "../text-generation";
 import fs from "node:fs";
 import path from "node:path";
+import { queryAll } from "../db/query-helpers";
+import { logger } from "../logger";
 
 /**
  * Analizador de Telemetría (Uroboros V2).
- * Usa Gemini para proponer cambios al prompt basados en fallos reales.
+ * Usa la capa IA multi-proveedor para proponer cambios al prompt basados en fallos reales.
  */
 export async function runWeeklyProposals() {
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   
   // 1. Obtener skills con más errores o reformulaciones
-  const poorPerformers = await db
+  const poorPerformers = await queryAll(db
     .select()
     .from(skillUsageMetrics)
     .where(gte(sql`invocations`, 1))
     .orderBy(desc(sql`error_count + reformulations_after`))
     .limit(5)
-    .all();
+  );
 
   if (poorPerformers.length === 0) {
     return { proposalsGenerated: 0, reason: "No hay datos suficientes para analizar." };
@@ -30,7 +32,7 @@ export async function runWeeklyProposals() {
   const soulContent = fs.readFileSync(path.join(assetsDir, "SOUL.md"), "utf-8");
   const globalRulesContent = fs.readFileSync(path.join(assetsDir, "GLOBAL_RULES.md"), "utf-8");
 
-  const generateFn = makeGeminiGenerator();
+  const generateFn = makeTextGenerator();
 
   const prompt = `
 Eres un Ingeniero de Prompts experto analizando el sistema Gravity (IA para CRM GoHighLevel).
@@ -87,7 +89,7 @@ ${globalRulesContent}
 
     return { proposalsGenerated: count };
   } catch (err) {
-    console.error("[Proposer] Error generando propuestas:", err);
+    logger.error({ err: err instanceof Error ? err.message : String(err) }, "[Proposer] Error generando propuestas");
     throw err;
   }
 }

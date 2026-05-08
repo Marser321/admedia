@@ -1,6 +1,9 @@
 import { db } from "@/lib/db";
 import { webhookEvents } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
+import { queryAll } from "@/lib/db/query-helpers";
+import { webhookEventsRepository } from "@/lib/data";
+import { shouldUseInsForgeWebhooks } from "@/lib/webhooks/backend";
 import { 
   Table, 
   TableBody, 
@@ -13,14 +16,45 @@ import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 
+type WebhookEventRow = {
+  id: string;
+  type: string;
+  locationId: string;
+  receivedAt: Date | string | number | null;
+  status: string | null;
+  attempts: number | null;
+};
+
+async function listWebhookEvents(): Promise<WebhookEventRow[]> {
+  if (shouldUseInsForgeWebhooks()) {
+    const [pending, failed] = await Promise.all([
+      webhookEventsRepository.listPending(25),
+      webhookEventsRepository.listFailedRetriable(25),
+    ]);
+
+    return [...pending, ...failed].map((event: any) => ({
+      id: String(event.id),
+      type: String(event.type),
+      locationId: String(event.location_id),
+      receivedAt: (event.received_at as string | null) ?? null,
+      status: event.status ? String(event.status) : "pending",
+      attempts: Number(event.attempts ?? 0),
+    }));
+  }
+
+  return await queryAll(
+    db.select()
+      .from(webhookEvents)
+      .orderBy(desc(webhookEvents.receivedAt))
+      .limit(50)
+  );
+}
+
 /**
  * Panel de administración de webhooks entrantes (Phase 26).
  */
 export default async function AdminWebhooksPage() {
-  const events = await db.select()
-    .from(webhookEvents)
-    .orderBy(desc(webhookEvents.receivedAt))
-    .limit(50);
+  const events = await listWebhookEvents();
 
   return (
     <div className="p-8 space-y-6">
@@ -51,10 +85,12 @@ export default async function AdminWebhooksPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              events.map((event: any) => (
+              events.map((event) => (
                 <TableRow key={event.id}>
                   <TableCell className="font-medium">
-                    {formatDistanceToNow(new Date(event.receivedAt), { addSuffix: true, locale: es })}
+                    {event.receivedAt
+                      ? formatDistanceToNow(new Date(event.receivedAt), { addSuffix: true, locale: es })
+                      : "-"}
                   </TableCell>
                   <TableCell className="font-mono text-xs">{event.type}</TableCell>
                   <TableCell className="text-xs">{event.locationId}</TableCell>

@@ -3,6 +3,17 @@ import { db } from "@/lib/db";
 import { requestMetrics, skillUsageMetrics, actionLogs } from "@/lib/db/schema";
 import { sql, and, eq, gte } from "drizzle-orm";
 import { getAuthedSession, handleAuthError, AuthError } from "@/lib/auth-guard";
+import { queryAll, queryFirst } from "@/lib/db/query-helpers";
+
+type RawRequestMetric = {
+  createdAt: Date | string | number | null;
+  status: number | string | null;
+  durationMs: number | string | null;
+};
+
+function toDateKey(value: Date | string | number | null): string {
+  return new Date(value ?? Date.now()).toISOString().split("T")[0];
+}
 
 export async function GET(req: Request) {
   try {
@@ -23,13 +34,11 @@ export async function GET(req: Request) {
     const startDateKey = startDate.toISOString().split("T")[0];
 
     // 1. Trend of API Requests (success vs error)
-    const requestTrends = await db
+    const rawRequestMetrics = await queryAll<RawRequestMetric>(db
       .select({
-        date: sql<string>`date(${requestMetrics.createdAt} / 1000, 'unixepoch')`,
-        total: sql<number>`count(*)`,
-        success: sql<number>`sum(case when ${requestMetrics.status} < 400 then 1 else 0 end)`,
-        error: sql<number>`sum(case when ${requestMetrics.status} >= 400 then 1 else 0 end)`,
-        avgDuration: sql<number>`avg(${requestMetrics.durationMs})`,
+        createdAt: requestMetrics.createdAt,
+        status: requestMetrics.status,
+        durationMs: requestMetrics.durationMs,
       })
       .from(requestMetrics)
       .where(
@@ -38,12 +47,28 @@ export async function GET(req: Request) {
           locationId ? eq(requestMetrics.locationId, locationId) : undefined
         )
       )
-      .groupBy(sql`date(${requestMetrics.createdAt} / 1000, 'unixepoch')`)
-      .orderBy(sql`date(${requestMetrics.createdAt} / 1000, 'unixepoch')`)
-      .all();
+    );
+
+    const requestTrendMap = new Map<string, { date: string; total: number; success: number; error: number; durationTotal: number }>();
+    for (const metric of rawRequestMetrics) {
+      const date = toDateKey(metric.createdAt as Date | string | number | null);
+      const current = requestTrendMap.get(date) ?? { date, total: 0, success: 0, error: 0, durationTotal: 0 };
+      current.total++;
+      if (Number(metric.status) < 400) current.success++;
+      else current.error++;
+      current.durationTotal += Number(metric.durationMs ?? 0);
+      requestTrendMap.set(date, current);
+    }
+
+    const requestTrends = [...requestTrendMap.values()]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map(({ durationTotal, ...row }) => ({
+        ...row,
+        avgDuration: row.total > 0 ? Math.round(durationTotal / row.total) : 0,
+      }));
 
     // 2. Trend of Skill Invocations
-    const skillTrends = await db
+    const skillTrends = await queryAll(db
       .select({
         date: skillUsageMetrics.date,
         invocations: sql<number>`sum(${skillUsageMetrics.invocations})`,
@@ -60,10 +85,10 @@ export async function GET(req: Request) {
       )
       .groupBy(skillUsageMetrics.date)
       .orderBy(skillUsageMetrics.date)
-      .all();
+    );
 
     // 3. Performance per Skill (Breakdown)
-    const skillBreakdown = await db
+    const skillBreakdown = await queryAll(db
       .select({
         skillName: skillUsageMetrics.skillName,
         invocations: sql<number>`sum(${skillUsageMetrics.invocations})`,
@@ -75,10 +100,10 @@ export async function GET(req: Request) {
         gte(skillUsageMetrics.date, startDateKey)
       )
       .groupBy(skillUsageMetrics.skillName)
-      .all();
+    );
 
     // 4. Business Impact (Actions from logs)
-    const impactMetrics = await db
+    const impactMetrics = await queryFirst(db
       .select({
         totalActions: sql<number>`count(*)`,
         timeSavedMin: sql<number>`count(*) * 5`, 
@@ -92,13 +117,13 @@ export async function GET(req: Request) {
           locationId ? eq(actionLogs.locationId, locationId) : undefined
         )
       )
-      .all();
+    );
 
     return NextResponse.json({
       requests: requestTrends,
       skills: skillTrends,
       breakdown: skillBreakdown,
-      impact: impactMetrics[0] || { totalActions: 0, timeSavedMin: 0 }
+      impact: impactMetrics || { totalActions: 0, timeSavedMin: 0 }
     });
   } catch (error: unknown) {
     if (error instanceof AuthError) return handleAuthError(error);

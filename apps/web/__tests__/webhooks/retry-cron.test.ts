@@ -104,4 +104,27 @@ describe("GET /api/cron/webhooks/retry", () => {
       details: [{ id: "retry_fail", error: "retry failed" }],
     });
   });
+
+  it("processes pending queued events", async () => {
+    await db.insert(webhookEvents).values({
+      id: "pending_process",
+      type: "ContactCreate",
+      locationId: "loc_retry",
+      payload: JSON.stringify({ type: "ContactCreate", locationId: "loc_retry" }),
+      status: "pending",
+      attempts: 0,
+    });
+
+    const res = await GET(authedRequest());
+
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.summary).toEqual({
+      attempted: 1,
+      succeeded: 1,
+      failed: 0,
+      details: [],
+    });
+    expect(webhookDispatcher.dispatch).toHaveBeenCalledWith("pending_process");
+  });
 });

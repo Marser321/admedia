@@ -4,6 +4,7 @@ import { conversations, messages, users, actionLogs } from "@/lib/db/schema";
 import { eq, and, like } from "drizzle-orm";
 import { WebhookHandler, WebhookHandlerContext, WebhookPayload } from "./types";
 import { logger } from "@/lib/logger";
+import { queryFirst } from "@/lib/db/query-helpers";
 
 const PROACTIVE_CONVERSATION_TITLE_PREFIX = "🔔 Alertas Proactivas";
 
@@ -53,12 +54,14 @@ export class ProactiveHandler implements WebhookHandler {
     if (!result.actionTaken) return;
 
     // Buscar usuario y conversación para alertar
-    const userRow = await db.select({ id: users.id }).from(users).where(eq(users.locationId, locationId)).limit(1).get();
+    const userRow = await queryFirst<{ id: string }>(
+      db.select({ id: users.id }).from(users).where(eq(users.locationId, locationId)).limit(1),
+    );
     if (!userRow) return;
 
-    let conv = await db.select().from(conversations)
+    let conv = await queryFirst<typeof conversations.$inferSelect>(db.select().from(conversations)
       .where(and(eq(conversations.locationId, locationId), like(conversations.title, `${PROACTIVE_CONVERSATION_TITLE_PREFIX}%`)))
-      .limit(1).get();
+      .limit(1));
 
     if (!conv) {
       const [inserted] = await db.insert(conversations).values({
@@ -68,6 +71,8 @@ export class ProactiveHandler implements WebhookHandler {
       }).returning();
       conv = inserted;
     }
+
+    if (!conv) return;
 
     await db.insert(messages).values({
       conversationId: conv.id,

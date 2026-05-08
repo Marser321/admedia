@@ -1,9 +1,16 @@
+import { z } from "zod";
 import { NextResponse } from "next/server";
-import { getAuthedSession, handleAuthError } from "@/lib/auth-guard";
+import { getAuthedSession } from "@/lib/auth-guard";
 import { db } from "@/lib/db";
 import { snapshotDrafts } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
 import { logger } from "@/lib/logger";
+import { queryFirst } from "@/lib/db/query-helpers";
+import { parseJsonBody, handleApiError } from "@/lib/validate-request";
+
+const draftBodySchema = z.object({
+  overrideJson: z.string().min(1, "overrideJson requerido"),
+});
 
 /**
  * GET /api/snapshots/[id]/draft — Obtener el draft de overrides para un snapshot.
@@ -21,7 +28,7 @@ export async function GET(
       return NextResponse.json({ error: "Session sin locationId" }, { status: 400 });
     }
 
-    const draft = await db
+    const draft = await queryFirst<typeof snapshotDrafts.$inferSelect>(db
       .select()
       .from(snapshotDrafts)
       .where(
@@ -30,11 +37,11 @@ export async function GET(
           eq(snapshotDrafts.locationId, locationId)
         )
       )
-      .get();
+    );
 
     return NextResponse.json({ draft: draft || null });
   } catch (error: unknown) {
-    return handleAuthError(error);
+    return handleApiError(error, "/api/snapshots/[id]/draft");
   }
 }
 
@@ -54,14 +61,10 @@ export async function POST(
       return NextResponse.json({ error: "Session sin locationId" }, { status: 400 });
     }
 
-    const { overrideJson } = (await req.json()) as { overrideJson: string };
-
-    if (typeof overrideJson !== "string") {
-      return NextResponse.json({ error: "overrideJson debe ser un string" }, { status: 400 });
-    }
+    const { overrideJson } = await parseJsonBody(req, draftBodySchema);
 
     // Upsert logic (Manual en SQLite con Drizzle .onConflictDoUpdate o simple get/insert/update)
-    const existing = await db
+    const existing = await queryFirst<typeof snapshotDrafts.$inferSelect>(db
       .select()
       .from(snapshotDrafts)
       .where(
@@ -70,7 +73,7 @@ export async function POST(
           eq(snapshotDrafts.locationId, locationId)
         )
       )
-      .get();
+    );
 
     if (existing) {
       await db
@@ -88,7 +91,7 @@ export async function POST(
     logger.info({ locationId, snapshotId }, "Snapshot draft saved");
     return NextResponse.json({ ok: true });
   } catch (error: unknown) {
-    return handleAuthError(error);
+    return handleApiError(error, "/api/snapshots/[id]/draft");
   }
 }
 
@@ -120,6 +123,6 @@ export async function DELETE(
     logger.info({ locationId, snapshotId }, "Snapshot draft cleared");
     return NextResponse.json({ ok: true });
   } catch (error: unknown) {
-    return handleAuthError(error);
+    return handleApiError(error, "/api/snapshots/[id]/draft");
   }
 }

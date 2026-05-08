@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { loadSnapshotFromCatalog } from "@inteligencia/core/skills/snapshots/deploy";
 import { getAuthedSession, handleAuthError, AuthError } from "@/lib/auth-guard";
 import { z } from "zod";
+import { logger } from "@/lib/logger";
 
 const dryRunInputSchema = z.object({
   snapshotId: z.string().min(1),
@@ -107,7 +108,7 @@ export async function POST(req: Request) {
       return handleAuthError(error);
     }
     const message = error instanceof Error ? error.message : String(error);
-    console.error("POST /api/snapshots/dry-run error:", message);
+    logger.error({ err: message }, "POST /api/snapshots/dry-run error");
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

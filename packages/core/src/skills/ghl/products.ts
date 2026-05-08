@@ -55,8 +55,9 @@ export const listProducts: Skill<z.infer<typeof listProductsInputSchema>, { prod
         { locationId: ctx.locationId, limit: input.limit }
       );
       return { ok: true, data: { products: result.products || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -79,8 +80,9 @@ export const listSubscriptions: Skill<z.infer<typeof listSubscriptionsInputSchem
         { altId: ctx.locationId, altType: "location", contactId: input.contactId, limit: input.limit }
       );
       return { ok: true, data: { subscriptions: result.subscriptions || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };

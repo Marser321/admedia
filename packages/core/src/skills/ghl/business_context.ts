@@ -33,8 +33,9 @@ export const readBusinessContext: Skill<ReadBusinessContextInput, { context: str
       }
       const data = fs.readFileSync(kbPath, "utf-8");
       return { ok: true, data: { context: data } };
-    } catch (err: any) {
-      return { ok: false, error: `Error al leer contexto de negocio: ${err.message}` };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: `Error al leer contexto de negocio: ${message}` };
     }
   },
 };

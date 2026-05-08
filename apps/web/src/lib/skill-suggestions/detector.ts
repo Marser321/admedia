@@ -1,7 +1,20 @@
 import { db } from "../db";
 import { actionLogs, messages, conversations, skillSuggestions } from "../db/schema";
 import { and, eq, gte, sql, count, isNull, notInArray } from "drizzle-orm";
-import { makeGeminiGenerator } from "../gemini-helper";
+import { makeTextGenerator } from "../text-generation";
+import { queryAll } from "../db/query-helpers";
+import { logger } from "../logger";
+
+type ErrorLogRow = {
+  endpoint: string | null;
+  result: string | null;
+};
+
+type CandidateConversationRow = {
+  id: string;
+  title: string | null;
+  locationId: string;
+};
 
 /**
  * Detector de Gaps de Skills (Uroboros V2).
@@ -17,18 +30,25 @@ export async function runGapDetection() {
 
   // 1. Detección por Errores Recurrentes en Action Logs
   // Buscamos errores que mencionen skills no encontradas o fallos de ejecución repetitivos.
-    const errorPatternsQuery = db
+    const errorLogs = await queryAll<ErrorLogRow>(db
       .select({
         endpoint: actionLogs.endpoint,
-        errorMsg: sql<string>`GROUP_CONCAT(${actionLogs.result})`,
-        occurrences: count()
+        result: actionLogs.result,
       })
       .from(actionLogs)
       .where(and(eq(actionLogs.status, "error"), gte(actionLogs.createdAt, oneWeekAgo)))
-      .groupBy(actionLogs.endpoint)
-      .having(sql`count(*) >= 3`);
+    );
 
-    const errorPatterns = await ('all' in errorPatternsQuery ? (errorPatternsQuery as any).all() : errorPatternsQuery);
+    const errorMap = new Map<string, { endpoint: string | null; errorMsg: string; occurrences: number }>();
+    for (const log of errorLogs) {
+      const key = log.endpoint || "unknown";
+      const current = errorMap.get(key) ?? { endpoint: log.endpoint, errorMsg: "", occurrences: 0 };
+      current.occurrences++;
+      current.errorMsg = `${current.errorMsg}\n${log.result || ""}`.trim();
+      errorMap.set(key, current);
+    }
+
+    const errorPatterns = [...errorMap.values()].filter((pattern) => pattern.occurrences >= 3);
 
   for (const p of errorPatterns) {
     // Si el error parece ser por falta de una capacidad
@@ -65,9 +85,9 @@ export async function runGapDetection() {
       .groupBy(conversations.id)
       .having(sql`count(*) > 6`);
 
-    const candidateConvs = await ('all' in candidateConvsQuery ? (candidateConvsQuery as any).all() : candidateConvsQuery);
+    const candidateConvs = await queryAll<CandidateConversationRow>(candidateConvsQuery);
 
-  const generateFn = makeGeminiGenerator();
+  const generateFn = makeTextGenerator();
 
   for (const conv of candidateConvs) {
     results.conversationsAnalyzed++;
@@ -127,7 +147,7 @@ ${historyText}
           }
         }
       } catch (err) {
-        console.error(`[GapDetector] Error analizando conv ${conv.id}:`, err);
+        logger.warn({ err: err instanceof Error ? err.message : String(err), conversationId: conv.id }, "[GapDetector] Error analizando conversación");
       }
     }
   }

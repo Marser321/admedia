@@ -1,20 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { 
-  MessageSquare, 
-  Search, 
-  Filter, 
-  ArrowRight,
-  AlertCircle,
-  Inbox,
-  Clock,
-  User,
-  CheckCircle2,
-  ChevronRight,
-  Sparkles
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { Search, Filter, AlertCircle, Inbox, Clock, ChevronRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -22,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { useAppState } from "@/context/AppStateContext";
-import { useEffect } from "react";
 
 interface CaseDTO {
   id: string;
@@ -36,9 +23,12 @@ interface CaseDTO {
 
 export default function CasesPage() {
   const router = useRouter();
+  const params = useParams<{ locale?: string }>();
+  const locale = params.locale ?? "es";
   const [search, setSearch] = useState("");
   const [cases, setCases] = useState<CaseDTO[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const { locationId } = useAppState();
 
   useEffect(() => {
@@ -47,14 +37,24 @@ export default function CasesPage() {
       url += `?locationId=${locationId}`;
     }
 
+    setLoading(true);
+    setError(null);
     fetch(url)
-      .then((r) => r.json())
+      .then(async (r) => {
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          throw new Error(data.error || "No se pudo cargar la bandeja de casos.");
+        }
+        return data;
+      })
       .then((data) => {
         setCases(data.cases || []);
+        setError(null);
         setLoading(false);
       })
       .catch((err) => {
         console.error("Error fetching cases:", err);
+        setError(err instanceof Error ? err.message : "No se pudo cargar la bandeja de casos.");
         setLoading(false);
       });
   }, [locationId]);
@@ -74,12 +74,14 @@ export default function CasesPage() {
               <Inbox className="w-3.5 h-3.5" />
               Gestión Operativa
             </div>
-            <h1 className="text-4xl font-black text-slate-950 tracking-tight flex items-center gap-3">
-              Bandeja de Casos
-              <Badge className="bg-indigo-600 text-white border-none font-black text-xs px-2.5">
+            <div className="flex items-center gap-3">
+              <h1 className="text-4xl font-black text-slate-950 tracking-tight">
+                Bandeja de Casos
+              </h1>
+              <Badge aria-label={`${filtered.length} casos visibles`} className="bg-indigo-600 text-white border-none font-black text-xs px-2.5">
                 {filtered.length}
               </Badge>
-            </h1>
+            </div>
             <p className="text-slate-500 text-sm max-w-lg leading-relaxed">
               Supervisa las interacciones en tiempo real entre el agente y tus clientes de GHL.
             </p>
@@ -105,13 +107,25 @@ export default function CasesPage() {
       {/* Lista de Casos */}
       <div className="flex-1 p-6 md:p-12 bg-gradient-to-b from-white to-transparent">
         <div className="max-w-6xl mx-auto grid gap-3">
+          {error && (
+            <div className="rounded-[28px] border border-rose-100 bg-rose-50 p-5 text-rose-900 shadow-sm flex items-start gap-4">
+              <div className="w-10 h-10 rounded-2xl bg-white text-rose-600 flex items-center justify-center shrink-0">
+                <AlertCircle className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-black uppercase tracking-widest">No pudimos cargar los casos</p>
+                <p className="text-sm font-bold mt-1">{error}</p>
+              </div>
+            </div>
+          )}
+
           {loading ? (
              <div className="flex flex-col items-center justify-center py-20 animate-pulse">
                 <div className="w-12 h-12 rounded-full bg-slate-200 mb-4" />
                 <div className="h-4 w-32 bg-slate-200 rounded" />
              </div>
-          ) : filtered.map((item) => (
-            <Card key={item.id} onClick={() => router.push(`/cases/${item.id}`)} className={cn(
+          ) : !error && filtered.map((item) => (
+            <Card key={item.id} onClick={() => router.push(`/${locale}/cases/${item.id}`)} className={cn(
               "group transition-gpu-200 hover:shadow-xl border-slate-200/60 overflow-hidden cursor-pointer relative gpu-layer",
               "bg-white/40 opacity-90"
             )}>
@@ -172,7 +186,7 @@ export default function CasesPage() {
             </Card>
           ))}
 
-          {filtered.length === 0 && (
+          {!loading && !error && filtered.length === 0 && (
             <div className="flex flex-col items-center justify-center py-32 text-slate-400 bg-slate-50/50 rounded-[40px] border-2 border-dashed border-slate-200">
               <div className="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mb-6">
                 <Inbox className="w-10 h-10 opacity-30" />
@@ -189,4 +203,3 @@ export default function CasesPage() {
     </main>
   );
 }
-

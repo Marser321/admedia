@@ -50,9 +50,9 @@
   **Implicancias**: Validación zod estricta al cargar cada YAML del catálogo. Parser forzado a YAML 1.2 para evitar el "Norway problem". CI lint en campos string ambiguos. Referencia completa en [docs/data_model_automatizaciones.md §6](app_inteligencia/docs/data_model_automatizaciones.md).
 
 - **D-07** (2026-05-04, active, tag: stack)
-  **Decisión**: Web app con **Next.js 15** (App Router), **Auth.js v5** (credential + GHL OAuth), **Drizzle ORM** (SQLite dev / Postgres prod), **shadcn/ui + Tailwind v4**. Runtime `@inteligencia/core` se ejecuta in-process en API routes (no microservicio separado).
-  **Por qué**: Next.js App Router ofrece RSC + API routes + middleware en un solo deploy. Drizzle es type-safe y lightweight. shadcn/ui es composable y no depende de runtime CSS. In-process evita latencia de red y simplifica deploy inicial.
-  **Implicancias**: `apps/web/` es un workspace del monorepo que importa `@inteligencia/core`. Deploy target: Vercel (serverless).
+  **Decisión**: Web app con **Next.js 16** (App Router), **Auth.js v5** como fallback, modo interno V1 con `AUTH_BACKEND=internal`, **Drizzle ORM** (SQLite dev / Postgres prod), **shadcn/ui + Tailwind CSS 3.4**. Runtime `@inteligencia/core` se ejecuta in-process en API routes (no microservicio separado).
+  **Por qué**: Next.js App Router ofrece RSC + API routes + middleware en un solo deploy. Drizzle es type-safe y lightweight. Tailwind 3.4 queda fijado por las instrucciones del proyecto. V1 prioriza consola interna protegida por Vercel Protection antes que portal multi-cliente.
+  **Implicancias**: `apps/web/` es un workspace del monorepo que importa `@inteligencia/core`. Deploy target: Vercel (serverless). Producción con `AUTH_BACKEND=internal` requiere `ACCESS_PROTECTION=vercel`.
 
 - **D-08** (2026-05-04, active, tag: ghl-integration)
   **Decisión**: Aislamiento multi-tenant por `locationId`. El `locationId` viaja desde la sesión Auth.js → `SessionContext` → cada skill call. Queries SQL siempre incluyen `WHERE location_id = ?`. Internos acceden a todas las locations; clientes solo a la suya.

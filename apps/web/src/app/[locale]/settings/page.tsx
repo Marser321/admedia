@@ -54,18 +54,24 @@ export default function SettingsPage() {
   const [ghlApiKey, setGhlApiKey] = useState("");
   const [ghlLocationId, setGhlLocationId] = useState("");
   const [hasStoredKey, setHasStoredKey] = useState(false);
+  const [settingsSource, setSettingsSource] = useState<"env" | "stored" | null>(null);
+  const [settingsLoadError, setSettingsLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     const loadSettings = async () => {
       try {
         const res = await fetch("/api/settings/ghl/current");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.locationId) setGhlLocationId(data.locationId);
-          if (data.hasKey) setHasStoredKey(true);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || "No se pudo leer la configuracion actual de GHL.");
         }
+        if (data.locationId) setGhlLocationId(data.locationId);
+        setHasStoredKey(Boolean(data.hasKey));
+        setSettingsSource(data.source === "stored" ? "stored" : "env");
+        setSettingsLoadError(null);
       } catch (err) {
         console.error("Error loading current settings:", err);
+        setSettingsLoadError(err instanceof Error ? err.message : "No se pudo leer la configuracion actual de GHL.");
       }
     };
     loadSettings();
@@ -86,6 +92,9 @@ export default function SettingsPage() {
 
       setStatus({ type: "success", message: "Configuración de GHL actualizada correctamente." });
       setLocationId(ghlLocationId);
+      setHasStoredKey(true);
+      setSettingsSource("stored");
+      setGhlApiKey("");
     } catch (error: any) {
       setStatus({ type: "error", message: error.message });
     } finally {
@@ -135,6 +144,18 @@ export default function SettingsPage() {
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest opacity-60 leading-none mb-1">Estado del Sistema</p>
               <p className="text-sm font-bold">{status.message}</p>
+            </div>
+          </div>
+        )}
+
+        {settingsLoadError && (
+          <div className="p-4 rounded-2xl flex items-center gap-4 border bg-amber-50 text-amber-900 border-amber-100 shadow-sm">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-white text-amber-600">
+              <AlertCircle className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest opacity-60 leading-none mb-1">Configuracion GHL</p>
+              <p className="text-sm font-bold">{settingsLoadError}</p>
             </div>
           </div>
         )}
@@ -266,7 +287,12 @@ export default function SettingsPage() {
                       <CardTitle className="text-2xl font-black tracking-tighter">Integración GoHighLevel</CardTitle>
                       <CardDescription className="font-medium text-slate-500">Credenciales PIT para la orquestación del mentor.</CardDescription>
                     </div>
-                    <Badge className="bg-indigo-600 text-white border-none text-[10px] uppercase font-black tracking-widest py-1.5 px-4 rounded-full">Modo Producción</Badge>
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <Badge className="bg-indigo-600 text-white border-none text-[10px] uppercase font-black tracking-widest py-1.5 px-4 rounded-full">Modo Interno V1</Badge>
+                      <Badge variant="outline" className="bg-white border-slate-200 text-slate-600 text-[10px] uppercase font-black tracking-widest py-1.5 px-4 rounded-full">
+                        {settingsSource === "stored" ? "Token guardado" : settingsSource === "env" ? "Token por entorno" : "Verificando"}
+                      </Badge>
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent className="p-10 space-y-10">

@@ -25,8 +25,9 @@ export const getCourses: Skill<GetCoursesInput, any> = {
         locationId: ctx.locationId,
       });
       return { ok: true, data };
-    } catch (err: any) {
-      return { ok: false, error: `Error al obtener cursos: ${err.message}` };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: `Error al obtener cursos: ${message}` };
     }
   },
 };

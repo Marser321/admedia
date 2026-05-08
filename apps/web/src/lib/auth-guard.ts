@@ -9,6 +9,9 @@
  */
 
 import { auth } from "@/auth";
+import { headers } from "next/headers";
+import { createInsForgeClient, isInsForgeConfigured } from "@/lib/insforge/client";
+import { profilesRepository } from "@/lib/data";
 
 export class AuthError extends Error {
   constructor(
@@ -24,6 +27,54 @@ export interface AuthedSession {
   userId: string;
   role: "internal" | "client";
   locationId: string | null;
+  accessToken?: string | null;
+}
+
+function getInternalV1Session(): AuthedSession | null {
+  if (process.env.AUTH_BACKEND !== "internal") return null;
+
+  if (process.env.VERCEL_ENV === "production" && process.env.ACCESS_PROTECTION !== "vercel") {
+    throw new AuthError("ACCESS_PROTECTION=vercel requerido para AUTH_BACKEND=internal en producción", 503);
+  }
+
+  return {
+    userId: process.env.INTERNAL_USER_ID || "internal-v1",
+    role: "internal",
+    locationId: process.env.GHL_LOCATION_ID || null,
+  };
+}
+
+async function getInsForgeBearerToken(): Promise<string | null> {
+  const requestHeaders = await headers();
+  const authorization = requestHeaders.get("authorization");
+  if (!authorization?.toLowerCase().startsWith("bearer ")) return null;
+  return authorization.slice("bearer ".length).trim() || null;
+}
+
+async function getInsForgeSession(): Promise<AuthedSession | null> {
+  if (process.env.AUTH_BACKEND !== "insforge" || !isInsForgeConfigured()) return null;
+
+  const accessToken = await getInsForgeBearerToken();
+  if (!accessToken) return null;
+
+  const client = createInsForgeClient(accessToken);
+  const { data, error } = await client.auth.getCurrentUser();
+  if (error) throw new AuthError(error.message, 401);
+
+  const user = data.user;
+  if (!user?.id) return null;
+
+  const profile = await profilesRepository.getByUserId(user.id, accessToken);
+  if (!profile) {
+    throw new AuthError("Perfil no configurado", 403);
+  }
+
+  return {
+    userId: user.id,
+    role: profile.role || "client",
+    locationId: profile.location_id || null,
+    accessToken,
+  };
 }
 
 /**
@@ -31,6 +82,12 @@ export interface AuthedSession {
  * Usar al inicio de cada API route protegida.
  */
 export async function getAuthedSession(): Promise<AuthedSession> {
+  const internalSession = getInternalV1Session();
+  if (internalSession) return internalSession;
+
+  const insforgeSession = await getInsForgeSession();
+  if (insforgeSession) return insforgeSession;
+
   const session = await auth();
   if (!session?.user) {
     throw new AuthError("No autorizado", 401);

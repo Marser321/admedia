@@ -44,8 +44,9 @@ export const listReviews: Skill<z.infer<typeof listReviewsInputSchema>, { review
         { locationId: ctx.locationId, limit: input.limit }
       );
       return { ok: true, data: { reviews: result.reviews || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -76,8 +77,9 @@ export const sendReviewRequest: Skill<z.infer<typeof sendReviewRequestInputSchem
         { locationId: ctx.locationId, contactId: input.contactId }
       );
       return { ok: true, data: { success: true } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };

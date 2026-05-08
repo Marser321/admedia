@@ -60,8 +60,9 @@ export const listConversations: Skill<z.infer<typeof listConversationsInputSchem
         { locationId: ctx.locationId, contactId: input.contactId, limit: input.limit }
       );
       return { ok: true, data: { conversations: result.conversations || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -92,8 +93,9 @@ export const sendMessage: Skill<z.infer<typeof sendMessageInputSchema>, GhlMessa
         { ...input }
       );
       return { ok: true, data: result };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -134,8 +136,9 @@ export const sendSplitMessage: Skill<z.infer<typeof sendSplitMessageInputSchema>
         await new Promise((resolve) => setTimeout(resolve, 800));
       }
       return { ok: true, data: { success: true, count: parts.length } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };

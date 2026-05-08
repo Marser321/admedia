@@ -4,12 +4,13 @@
   "private": true,
   "description": "Plataforma de inteligencia externa para GoHighLevel — AD Media Solution",
   "workspaces": [
-    "packages/*",
+    "packages/core",
     "apps/*"
   ],
   "scripts": {
-    "start:telegram": "npm run start --workspace=@inteligencia/telegram-adapter",
-    "dev:telegram": "npm run dev --workspace=@inteligencia/telegram-adapter",
+    "build": "npm run build:web",
+    "start:telegram": "npm --prefix packages/telegram-adapter start",
+    "dev:telegram": "npm --prefix packages/telegram-adapter run dev",
     "dev:web": "npm run dev --workspace=web",
     "build:web": "npm run build --workspace=web",
     "typecheck": "tsc -b",
@@ -20,10 +21,11 @@
   },
   "devDependencies": {
     "@types/node": "^22.9.0",
+    "tailwindcss": "^3.4.17",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": "24.x"
   }
 }

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { learningProposals } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { queryAll } from "@/lib/db/query-helpers";
 
 export async function GET() {
   const session = await auth();
@@ -10,11 +11,11 @@ export async function GET() {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
-  const proposals = await db
+  const proposals = await queryAll(db
     .select()
     .from(learningProposals)
     .orderBy(desc(learningProposals.generatedAt))
-    .all();
+  );
 
   return NextResponse.json(proposals);
 }

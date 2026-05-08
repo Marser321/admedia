@@ -5,7 +5,7 @@
  * 1. Validar firma HMAC-SHA256 (seguridad)
  * 2. Ingestar el evento en DB (persist fast)
  * 3. Devolver 200 OK INMEDIATAMENTE
- * 4. Procesar asíncronamente vía webhookDispatcher (dispatcher → handlers)
+ * 4. Dejar el procesamiento a /api/cron/webhooks/retry para serverless
  */
 
 import { NextResponse } from "next/server";
@@ -85,14 +85,9 @@ export async function POST(req: Request) {
       req.headers.get("x-ghl-signature") || undefined
     );
 
-    // 4. Disparar procesamiento en background (Fire and forget)
-    void webhookDispatcher.dispatch(eventId).catch(err => {
-      logger.error({ err, eventId }, "Background webhook dispatch failed");
-    });
-
     logger.info({ locationId, eventType, eventId }, "GHL webhook received and queued");
 
-    return NextResponse.json({ success: true, eventId });
+    return NextResponse.json({ success: true, eventId, status: "queued" });
 
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);

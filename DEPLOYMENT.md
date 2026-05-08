@@ -1,56 +1,110 @@
-# Guía de Despliegue — Inteligencia GHL
+# Guia de Despliegue - Inteligencia CRM
 
-Esta guía detalla los pasos para llevar la plataforma a producción.
+Esta guia deja documentado el objetivo productivo acordado para V1: Vercel para la web Next.js y crons, consola interna protegida por Vercel Protection, InsForge como BaaS progresivo, y Tailwind CSS 3.4.
 
-## 1. Requisitos Previos
-- Cuenta en **Vercel** (para la web app).
-- Base de datos **Postgres** (Vercel Postgres, Neon o Supabase) con extensión `pgvector`.
-- Proyecto en **Google AI Studio** (Gemini API Key).
-- App en **GoHighLevel Marketplace** (Client ID/Secret) para OAuth real.
+Para ejecutar el cierre manual del MVP paso a paso, usar `docs/ops/mvp-manual-roadmap.md` como checklist operativo.
 
-## 2. Variables de Entorno (Vercel)
+## 1. Estado actual
 
-| Variable | Descripción | Ejemplo |
-|---|---|---|
-| `DATABASE_URL` | URL de conexión a Postgres | `postgres://user:pass@host...` |
-| `GEMINI_API_KEYS` | Una o más llaves separadas por coma | `key1,key2` |
-| `NEXTAUTH_SECRET` | Llave para firmar sesiones | `openssl rand -hex 32` |
-| `SECRETS_ENCRYPTION_KEY` | Llave para encriptar tokens GHL | `openssl rand -hex 32` |
-| `GHL_CLIENT_ID` | Marketplace App ID | `...` |
-| `GHL_CLIENT_SECRET` | Marketplace App Secret | `...` |
-| `CRON_SECRET` | Secreto para proteger endpoints de cron | `...` |
+- La web vive en `apps/web`, pero depende del workspace `packages/core`.
+- El proyecto Vercel existente `admedia-telegram-adapter` no debe usarse para la web.
+- V1 no es portal multi-cliente: es una consola interna para operar snapshots y configuraciones GHL.
+- InsForge MCP ya quedo configurado en Codex via stdio local con `@insforge/mcp@latest`; reiniciar Codex Desktop deberia exponer sus tools directamente.
+- El repo ya tiene build monorepo, Tailwind 3.4, lint compatible con Next 16, rutas cron existentes, SDK InsForge y repositorios base.
+- El adaptador Telegram queda aislado fuera de los workspaces del deploy web V1.
 
-## 3. Configuración de Base de Datos
+## 2. Proyecto Vercel correcto
 
-1. **Habilitar Vector**:
-   ```sql
-   CREATE EXTENSION IF NOT EXISTS vector;
-   ```
-2. **Empujar Schema**:
-   Desde local, apuntando a la URL de producción:
-   ```bash
-   export DATABASE_URL="url-de-prod"
-   npm run db:push --workspace=web
-   ```
+Crear un proyecto Vercel nuevo y separado para la web:
 
-## 4. Despliegue en Vercel
+- Repo: `Marser321/admedia`
+- Framework: Next.js
+- Root Directory: `apps/web`
+- Install Command: `cd ../.. && npm install`
+- Build Command: `cd ../.. && npm run build:web`
+- Node.js: 24.x
 
-1. Conecta el repositorio a Vercel.
-2. Configura el **Root Directory** como `apps/web` (o usa el monorepo detection).
-3. Configura las variables de entorno.
-4. **Crons**: La plataforma usa el archivo `vercel.json` incluido para automatizar el aprendizaje semanal.
+Esta combinacion permite que Vercel detecte Next.js desde `apps/web`, pero instala y compila desde el root para resolver los workspaces del monorepo.
 
-## 5. Migración de Seguridad
-Si estás migrando una base de datos existente con tokens en texto plano, ejecuta:
-```bash
-npx tsx scripts/migrate-encrypt-tokens.ts
+## 3. Variables de entorno
+
+Configurar en Vercel Production y Preview:
+
+```env
+NEXT_PUBLIC_INSFORGE_BASE_URL=
+NEXT_PUBLIC_INSFORGE_ANON_KEY=
+AUTH_BACKEND=internal
+ACCESS_PROTECTION=vercel
+WEBHOOK_BACKEND=insforge
+APP_DATABASE_DRIVER=postgres
+DATABASE_URL=
+POSTGRES_URL=
+LESSON_STORE=pgvector
+GEMINI_API_KEYS=
+AI_TEXT_PROVIDER=gemini
+AI_FALLBACK_ORDER=gemini,groq,openrouter
+GROQ_API_KEY=
+GROQ_MODEL=qwen/qwen3-32b
+OPENROUTER_API_KEY=
+OPENROUTER_MODEL=openai/gpt-oss-120b:free
+AI_REQUEST_TIMEOUT_MS=30000
+AI_MAX_OUTPUT_TOKENS=1200
+GHL_API_KEY=
+GHL_LOCATION_ID=
+GHL_BASE_URL=https://services.leadconnectorhq.com
+GHL_API_VERSION=2021-07-28
+GHL_CLIENT_ID=
+GHL_CLIENT_SECRET=
+SECRETS_ENCRYPTION_KEY=
+CRON_SECRET=
+NEXTAUTH_SECRET=
+NEXTAUTH_URL=https://tu-dominio.vercel.app
+SENTRY_DSN=
 ```
 
-## 6. Verificación Post-Deploy
-- Accede a `https://tu-app.com/api/health`. Debe devolver `status: "ok"`.
-- Realiza un "Login con GoHighLevel" para validar el flujo OAuth real.
-- Verifica en el Dashboard Admin que los crons aparecen como registrados.
+`AUTH_BACKEND=internal` es el modo V1 recomendado y solo es valido en produccion si Vercel Protection esta activo y `ACCESS_PROTECTION=vercel`. `AUTH_BACKEND=nextauth` queda como fallback si se reactiva login de app. Cambiar a `AUTH_BACKEND=insforge` solo cuando login UI y sesion InsForge esten completos.
 
-## 7. Rollback
-- **Código**: Vercel permite revertir al deployment anterior con un solo click.
-- **Cerebro de la IA**: Usa el panel `/admin/learning-pipeline` para revertir una versión de `SOUL.md` si el agente se comporta de forma inesperada tras una actualización.
+## 4. InsForge
+
+Antes de implementar o modificar codigo InsForge:
+
+1. Ejecutar `fetch-docs("instructions")`.
+2. Ejecutar `fetch-docs("auth-sdk-typescript")`.
+3. Ejecutar `fetch-docs("db-sdk-typescript")`.
+4. Ejecutar docs de storage/functions/AI si esa parte se toca.
+5. Usar metadata, base URL y anon key del backend InsForge existente.
+
+Tablas creadas en InsForge: `profiles`, `conversations`, `messages`, `lessons`, `action_logs`, `custom_snapshots`, `snapshot_deployments`, `webhook_events`, `auto_lesson_metrics`, `skill_suggestions`, `prompt_versions`, `learning_proposals`, `skill_usage_metrics`, `security_events`, `request_metrics`, `snapshot_drafts`.
+
+## 5. Crons
+
+El proyecto asume Vercel Pro. `apps/web/vercel.json` registra:
+
+- `/api/cron/auto-lesson`
+- `/api/cron/skill-gap-detection`
+- `/api/cron/learning-collector`
+- `/api/cron/learning-proposer`
+- `/api/cron/cleanup`
+- `/api/cron/daily-briefing`
+- `/api/cron/webhooks/retry`
+
+Todos los cron endpoints validan `Authorization: Bearer ${CRON_SECRET}`.
+
+## 6. Verificacion
+
+Antes de promover a produccion:
+
+```bash
+npm install
+npm run typecheck
+npm run lint --workspace=web
+npm run test --workspace=web
+npm run build:web
+```
+
+En preview/produccion:
+
+- `/api/health` debe responder 200.
+- `/api/ready` debe responder 200 cuando Gemini, GHL y backend esten configurados.
+- Confirmar que Vercel Protection bloquea acceso publico antes de probar datos reales.
+- Chat, historial, snapshots, admin, webhooks y crons deben probarse manualmente.

@@ -308,3 +308,18 @@ export const snapshotDrafts = sqliteTable("snapshot_draft", {
 }, (table) => ({
   locSnapshotIdx: uniqueIndex("loc_snapshot_idx").on(table.locationId, table.baseSnapshotId),
 }));
+
+// --- Phase 33 T-33.1B: Saved Locations (multi-cliente switch rápido) ---
+
+export const savedLocations = sqliteTable("saved_location", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  locationId: text("location_id").notNull(),
+  label: text("label").notNull(), // ej: "Cliente migratorio - Caracas"
+  ghlAccessToken: text("ghl_access_token"), // encriptado AES-256-GCM, opcional
+  isActive: integer("is_active", { mode: "boolean" }).default(false),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+  lastUsedAt: integer("last_used_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+}, (table) => ({
+  userLocIdx: uniqueIndex("saved_loc_user_loc_idx").on(table.userId, table.locationId),
+}));

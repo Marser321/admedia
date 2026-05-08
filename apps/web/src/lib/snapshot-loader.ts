@@ -21,6 +21,7 @@ import { db } from "@/lib/db";
 import { customSnapshots, snapshotDrafts } from "@/lib/db/schema";
 import type { AuthedSession } from "@/lib/auth-guard";
 import { deepMerge } from "./snapshot-utils";
+import { queryFirst } from "@/lib/db/query-helpers";
 
 const CUSTOM_PREFIX = "custom:";
 
@@ -65,7 +66,7 @@ export async function loadSnapshotById(
       .where(eq(customSnapshots.id, uuid))
       .limit(1);
 
-    const record = await ('get' in recordQuery ? (recordQuery as any).get() : (await recordQuery)[0]);
+    const record = await queryFirst<typeof customSnapshots.$inferSelect>(recordQuery);
 
     if (!record) {
       return { ok: false, error: `Custom snapshot '${uuid}' no encontrado`, statusCode: 404 };
@@ -105,7 +106,7 @@ export async function loadSnapshotById(
 
   // Cargar draft si existe para esta locación
   if (session.locationId) {
-    const draftQuery = await db
+    const draftQuery = db
       .select()
       .from(snapshotDrafts)
       .where(
@@ -116,7 +117,7 @@ export async function loadSnapshotById(
       )
       .limit(1);
 
-    const draft = await ('get' in draftQuery ? (draftQuery as any).get() : (await draftQuery)[0]);
+    const draft = await queryFirst<typeof snapshotDrafts.$inferSelect>(draftQuery);
 
     if (draft) {
       try {

@@ -4,6 +4,7 @@ import { skillSuggestions } from "@/lib/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { isMissingSqliteTableError } from "@/lib/db/ensure-app-schema";
+import { queryAll } from "@/lib/db/query-helpers";
 
 export async function GET() {
   const session = await auth();
@@ -12,11 +13,11 @@ export async function GET() {
   }
 
   try {
-    const suggestions = await db
+    const suggestions = await queryAll(db
       .select()
       .from(skillSuggestions)
       .orderBy(desc(skillSuggestions.occurrences), desc(skillSuggestions.createdAt))
-      .all();
+    );
 
     return NextResponse.json(suggestions);
   } catch (error: unknown) {

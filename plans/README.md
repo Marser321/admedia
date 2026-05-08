@@ -2,6 +2,8 @@
 
 > Esta carpeta contiene el plan de construcción completo de la plataforma Inteligencia GHL, dividido por fases. Cada fase es un archivo `PHASE-NN-*.md` con sus microtareas.
 
+> 🚀 **PRIORIDAD ACTIVA**: [PHASE-33 — Internal Launch MVP](PHASE-33-internal-launch-mvp.md). El equipo decidió que la app es **herramienta interna para devs**, no producto SaaS público (todavía). Esto pone ~10 fases en parking lot consciente. Ver el doc para el plan mínimo viable de ~6h hasta lanzamiento interno.
+
 > ⚡ **Si sos un modelo nuevo entrando**: el foco operativo actual es **[PULIDO-BACKLOG-2026-05-06.md](PULIDO-BACKLOG-2026-05-06.md)**. `BACKLOG.md` queda como backlog historico/amplio hasta reconciliar todas las fases.
 
 ## Cómo usar esta carpeta
@@ -40,9 +42,15 @@
 | 22 | [PHASE-22-operational-hardening.md](PHASE-22-operational-hardening.md) | 📋 ready | L1/L2 | — |
 | 23 | [PHASE-23-security-hardening.md](PHASE-23-security-hardening.md) | 📋 ready | L2/L3 | — |
 | 24 | [PHASE-24-onboarding-docs.md](PHASE-24-onboarding-docs.md) | 📋 ready | L1 | — |
-| 25 | [PHASE-25-performance-observability.md](PHASE-25-performance-observability.md) | 📋 ready | L1/L2 | — |
+| 25 | [PHASE-25-performance-observability.md](PHASE-25-performance-observability.md) | 🟡 partial (re-abierta tras audit) | L1/L2 | — |
 | 26 | [PHASE-26-webhooks-inbound.md](PHASE-26-webhooks-inbound.md) | 📋 ready | L1/L2 | — |
 | 27 | [PHASE-27-i18n-darkmode-a11y.md](PHASE-27-i18n-darkmode-a11y.md) | 📋 ready | L1/L2 | — |
+| 28 | [PHASE-28-analytics-dashboard.md](PHASE-28-analytics-dashboard.md) | 🟢 active (Codex) | L2/L3 | — |
+| 29 | [PHASE-29-tech-debt-resolution.md](PHASE-29-tech-debt-resolution.md) | 🟢 active (resuelve deuda técnica de 19-25) | L1/L2 | — |
+| 30 | [PHASE-30-production-go-live.md](PHASE-30-production-go-live.md) | 📋 ready (checklist ejecutable) | humano + L1 | — |
+| 31 | [PHASE-31-incident-response-runbook.md](PHASE-31-incident-response-runbook.md) | 📋 ready (referencia operacional) | humano + L1 | — |
+| 32 | [PHASE-32-customer-onboarding.md](PHASE-32-customer-onboarding.md) | ⏸️ diferido (no clientes externos en MVP) | humano + L1/L2 | — |
+| **33** | **[PHASE-33-internal-launch-mvp.md](PHASE-33-internal-launch-mvp.md)** | 🟢 **ACTIVE — priority MAX** | L1/L2 (~6h total) | — |
 
 **Pista de ejecución actual**:
 - Fases historicas siguen en proceso de reconciliacion documental.
@@ -63,6 +71,13 @@ Todas mantienen gate humano: Mario aprueba cada cambio (D-LEARN). El sistema NO 
 - 24 — **Onboarding Docs** — README, DEPLOYMENT, SECURITY, CONTRIBUTING, ADRs (100% L1, redacción pura)
 
 **Skills meta agregadas**: 4 SKILL.md nuevas (`00-router`, `context-hygiene`, `rpiv-gate`, `vertical-slicer`) — ahora las 12 skills mandatorias del AGENTS.md tienen su prompt asentado.
+
+**Fases operacionales (30, 31, 32)** — para cuando el sistema esté listo para producción:
+- **30** — *Production Go-Live*: checklist ordenado de provisioning + deploy + validación + monitoreo primera semana. Ejecutable por humano + L1 en ~8-10h.
+- **31** — *Incident Response Runbook*: 12 playbooks por tipo de incidente (DB down, GHL 401 masivo, cross-tenant leak, etc.) con diagnóstico paso a paso + rollback plan + postmortem template.
+- **32** — *Customer Onboarding Playbook*: parte A (flujo manual ejecutable HOY) + parte B (6 microtareas para automatizar a self-service en < 15 min/cliente).
+
+Estas 3 fases son **referencias operacionales vivas** — se actualizan con cada incidente y cada cliente nuevo. NO tienen "closed" tradicional.
 
 ## Reparto de trabajo por nivel
 

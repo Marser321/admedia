@@ -61,15 +61,24 @@ export default function BrainPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sourceFilter, setSourceFilter] = useState<"all" | "manual" | "auto">("all");
   const [actionLoading, setActionLoading] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchLessons = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch("/api/lessons");
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "No se pudo cargar la base de aprendizaje.");
+      }
       setLessons(data.lessons || []);
+      if (data.warning) {
+        setError(data.warning);
+      }
     } catch (e) {
       console.error("Failed to fetch lessons", e);
+      setError(e instanceof Error ? e.message : "No se pudo cargar la base de aprendizaje.");
     } finally {
       setLoading(false);
     }
@@ -80,14 +89,20 @@ export default function BrainPage() {
   const handleAction = async (lessonId: number, action: "approve" | "reject" | "wrong_trigger") => {
     setActionLoading(lessonId);
     try {
-      await fetch("/api/lessons", {
+      const res = await fetch("/api/lessons", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, lessonId }),
       });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "No se pudo actualizar la leccion.");
+      }
       setLessons(prev => prev.map(l => l.id === lessonId ? { ...l, status: action === "approve" ? "approved" : "rejected" } : l));
+      setError(null);
     } catch (e) {
       console.error("Action failed", e);
+      setError(e instanceof Error ? e.message : "No se pudo actualizar la leccion.");
     } finally {
       setActionLoading(null);
     }
@@ -102,16 +117,22 @@ export default function BrainPage() {
     if (!editingId) return;
     setActionLoading(editingId);
     try {
-      await fetch("/api/lessons", {
+      const res = await fetch("/api/lessons", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "update", lessonId: editingId, updates: editDraft }),
       });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "No se pudo guardar la leccion.");
+      }
       setLessons(prev => prev.map(l => l.id === editingId ? { ...l, ...editDraft } : l));
       setEditingId(null);
       setEditDraft({});
+      setError(null);
     } catch (e) {
       console.error("Save failed", e);
+      setError(e instanceof Error ? e.message : "No se pudo guardar la leccion.");
     } finally {
       setActionLoading(null);
     }
@@ -402,6 +423,18 @@ export default function BrainPage() {
             </Button>
           </div>
         </div>
+
+        {error && (
+          <div className="mt-8 p-4 bg-amber-50 border border-amber-100 rounded-[24px] flex items-start gap-4 shadow-sm shadow-amber-100">
+             <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-amber-600 shrink-0">
+               <Info className="w-5 h-5" />
+             </div>
+             <div>
+               <p className="text-xs font-black text-amber-950 uppercase tracking-widest">Aviso de aprendizaje</p>
+               <p className="text-[11px] text-amber-700 font-bold mt-1">{error}</p>
+             </div>
+          </div>
+        )}
 
         {pending.some(l => l.autoMetric) && (
           <div className="mt-8 p-4 bg-purple-50 border border-purple-100 rounded-[24px] flex items-center justify-between shadow-sm shadow-purple-100 animate-in fade-in slide-in-from-top-4">

@@ -20,8 +20,10 @@ import { loadSnapshotById } from "@/lib/snapshot-loader";
 import { db } from "@/lib/db";
 import { snapshotDeployments } from "@/lib/db/schema";
 import { requireConfirmedJson } from "@/lib/confirmation";
+import { logger } from "@/lib/logger";
+import { withMetrics } from "@/lib/metrics";
 
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   try {
     const session = await getAuthedSession();
 
@@ -109,7 +111,7 @@ export async function POST(req: Request) {
         manifest: JSON.stringify({ applied, failed, manualRequired }),
       });
     } catch (e) {
-      console.warn("   ⚠️ No se pudo registrar el deployment en la DB:", e);
+      logger.warn({ err: e instanceof Error ? e.message : String(e) }, "No se pudo registrar el deployment en la DB");
     }
 
     return NextResponse.json({
@@ -129,7 +131,9 @@ export async function POST(req: Request) {
       return handleAuthError(error);
     }
     const message = error instanceof Error ? error.message : String(error);
-    console.error("POST /api/snapshots/deploy error:", message);
+    logger.error({ err: message }, "POST /api/snapshots/deploy error");
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+
+export const POST = withMetrics(postHandler, "/api/snapshots/deploy");

@@ -283,7 +283,7 @@ export function createAgentRuntime(opts: AgentRuntimeOptions): AgentRuntime {
         }
       } catch (err) {
         // RAG failure is non-fatal — proceed without lessons
-        console.warn("   ⚠️ RAG search failed, proceeding without lessons:", err);
+        logger.warn({ err: err instanceof Error ? err.message : String(err) }, "RAG search failed, proceeding without lessons");
       }
     }
 
@@ -298,8 +298,9 @@ export function createAgentRuntime(opts: AgentRuntimeOptions): AgentRuntime {
       if (!model) return "🚫 No hay modelo disponible.";
       try {
         return await executeChatInteraction(model, augmentedContent, historyFormatted);
-      } catch (err: any) {
-        const isRateLimit = err.status === 429 || (err.message && err.message.includes("429"));
+      } catch (err: unknown) {
+        const errorObj = err as { status?: number; message?: string };
+        const isRateLimit = errorObj.status === 429 || (errorObj.message && errorObj.message.includes("429"));
         if (isRateLimit && apiKeys.length > 1) {
           currentKeyIndex = (currentKeyIndex + 1) % apiKeys.length;
           attempts++;
@@ -347,8 +348,8 @@ export function createAgentRuntime(opts: AgentRuntimeOptions): AgentRuntime {
 
     try {
       yield* executeChatStream(model, augmentedContent, historyFormatted);
-    } catch (err: any) {
-      logger.error({ error: err }, "❌ Gemini Stream Error");
+    } catch (err: unknown) {
+      logger.error({ error: err instanceof Error ? err.message : String(err) }, "❌ Gemini Stream Error");
       yield "❌ Recibí un error inesperado en el stream.";
     }
   }
@@ -360,8 +361,9 @@ export function createAgentRuntime(opts: AgentRuntimeOptions): AgentRuntime {
       if (!model) return "🚫 No hay modelo disponible.";
       const result = await model.generateContent(prompt);
       return result.response.text();
-    } catch (e: any) {
-      return "Error generando reporte: " + e.message;
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : String(e);
+      return "Error generando reporte: " + message;
     }
   }
 

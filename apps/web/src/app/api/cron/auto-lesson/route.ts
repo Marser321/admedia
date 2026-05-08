@@ -15,7 +15,7 @@ import { extractLesson } from "@inteligencia/core";
 import { db } from "@/lib/db";
 import { conversations, messages, lessons, autoLessonMetrics } from "@/lib/db/schema";
 import { detectClose, type CloseReason } from "@/lib/auto-lesson/close-detector";
-import { makeGeminiGenerator } from "@/lib/gemini-helper";
+import { makeTextGenerator } from "@/lib/text-generation";
 import { validateCronRequest } from "@/lib/cron-auth";
 import { logger } from "@/lib/logger";
 
@@ -36,13 +36,13 @@ export async function GET(req: Request) {
         lt(conversations.lastMessageAt, oneHourAgo)
       ),
       limit: 20
-    });
+    }) as Array<typeof conversations.$inferSelect>;
 
     let processed = 0;
     let extracted = 0;
     const errors: string[] = [];
 
-    const generateFn = makeGeminiGenerator();
+    const generateFn = makeTextGenerator();
 
     for (const conv of candidates) {
       try {
@@ -56,18 +56,18 @@ export async function GET(req: Request) {
             createdAt: true,
             toolCalls: true
           }
-        });
+        }) as Array<Pick<typeof messages.$inferSelect, "role" | "content" | "createdAt" | "toolCalls">>;
 
         // 4. Heurística de cierre
         const signal = detectClose({
           lastMessageAt: conv.lastMessageAt || new Date(0),
-          messages: msgs.map((m: any) => ({
+          messages: msgs.map((m) => ({
             role: m.role,
             content: m.content,
             createdAt: m.createdAt || new Date(),
-            toolCalls: m.toolCalls
+            toolCalls: m.toolCalls,
           })),
-          now
+          now,
         });
 
         if (!signal.shouldClose || signal.confidence < 0.7) {
@@ -80,8 +80,8 @@ export async function GET(req: Request) {
 
         // 5. Extracción de lección
         const result = await extractLesson({
-          conversationHistory: msgs.map((m: any) => ({ role: m.role, content: m.content })),
-          generateFn
+          conversationHistory: msgs.map((m) => ({ role: m.role, content: m.content })),
+          generateFn,
         });
 
         if (result.ok && !result.skip && result.lesson) {

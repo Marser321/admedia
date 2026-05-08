@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 import type { Skill } from "../types.js";
+import { logger } from "../../logger.js";
 
 export const generateAlertInputSchema = z.object({
   severity: z.enum(["low", "medium", "high", "info"]).describe("Nivel de urgencia de la alerta."),
@@ -24,9 +25,19 @@ export const generateAlert: Skill<z.infer<typeof generateAlertInputSchema>, { su
     // Aquí iría la lógica para insertar la alerta en DB, enviar un email al admin,
     // o mandarla al canal de Telegram/Slack del equipo de AD Media.
     
-    console.log(`[ALERTA GENERADA - ${input.severity.toUpperCase()}] Location: ${ctx.locationId}`);
-    console.log(`Mensaje: ${input.message}`);
-    if (input.context) console.log(`Contexto: ${input.context}`);
+    // Estructurado para que un consumer (Slack/Telegram/email) pueda subscribirse al log stream
+    const level = input.severity === "high" ? "error" : input.severity === "medium" ? "warn" : "info";
+    logger[level](
+      {
+        kind: "ALERT",
+        severity: input.severity,
+        locationId: ctx.locationId,
+        userId: ctx.userId,
+        message: input.message,
+        context: input.context,
+      },
+      `Alerta ${input.severity}: ${input.message}`,
+    );
 
     return { ok: true, data: { success: true } };
   },

@@ -10,6 +10,21 @@ Este documento centraliza todas las variables de entorno necesarias para la oper
 | `GEMINI_API_KEY` | Clave única (fallback si no se usa la lista). | `AIza...` |
 | `AGENT_ASSETS_DIR` | Ruta absoluta al directorio de assets del agente (SOUL.md, etc). | `/path/to/assets/agent` |
 
+### IA de texto multi-proveedor opcional
+
+Estas variables no reemplazan Gemini para el chat principal con tools GHL ni embeddings. Se usan para tareas background de generacion simple: lecciones, propuestas, skill gaps y briefings.
+
+| Variable | Descripcion | Ejemplo / Formato |
+|---|---|---|
+| `AI_TEXT_PROVIDER` | Proveedor principal para generacion simple de texto. | `gemini` |
+| `AI_FALLBACK_ORDER` | Orden de fallback para generacion simple. | `gemini,groq,openrouter` |
+| `GROQ_API_KEY` | API key opcional de Groq para fallback gratuito/desarrollo. | `gsk_...` |
+| `GROQ_MODEL` | Modelo Groq para generacion simple. | `qwen/qwen3-32b` |
+| `OPENROUTER_API_KEY` | API key opcional de OpenRouter para fallback/desarrollo. | `sk-or-...` |
+| `OPENROUTER_MODEL` | Modelo OpenRouter para generacion simple. | `openai/gpt-oss-120b:free` |
+| `AI_REQUEST_TIMEOUT_MS` | Timeout por request de proveedor IA de texto. | `30000` |
+| `AI_MAX_OUTPUT_TOKENS` | Limite de salida para cuidar cuotas gratuitas. | `1200` |
+
 ## 💼 GoHighLevel (CRM)
 
 | Variable | Descripción | Requerido en |
@@ -27,6 +42,12 @@ Este documento centraliza todas las variables de entorno necesarias para la oper
 |---|---|---|
 | `DATABASE_URL` | URL de conexión a la base de datos (Postgres/SQLite). | Requerido |
 | `SQLITE_PATH` | Ruta al archivo `.db` si se usa SQLite localmente. | Alternativa a DB_URL |
+| `POSTGRES_URL` | Misma conexion que `DATABASE_URL` mientras `LESSON_STORE=pgvector`. | Requerido en prod |
+| `APP_DATABASE_DRIVER` | Fuerza el driver Drizzle de produccion. | `postgres` |
+| `AUTH_BACKEND` | Backend de autenticacion. V1 usa consola interna. | `internal` |
+| `ACCESS_PROTECTION` | Garantia declarativa de proteccion externa en Vercel. | `vercel` |
+| `INTERNAL_USER_ID` | ID estable del operador interno V1. | Opcional, default `internal-v1` |
+| `WEBHOOK_BACKEND` | Backend usado para ingesta, retry y admin de webhooks. | `insforge` |
 | `NEXTAUTH_SECRET` | Secreto para firmar las sesiones de NextAuth. | Generar con `openssl rand -base64 32` |
 | `NEXTAUTH_URL` | URL pública de la aplicación web. | `https://tu-app.com` |
 | `SECRETS_ENCRYPTION_KEY` | Clave para cifrar las API Keys de clientes en la base de datos. | **Crítico para D-08** |

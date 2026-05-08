@@ -52,8 +52,9 @@ export const listSocialAccounts: Skill<z.infer<typeof listSocialAccountsInputSch
         { locationId: ctx.locationId, limit: input.limit }
       );
       return { ok: true, data: { accounts: result.accounts || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -84,8 +85,9 @@ export const createSocialPost: Skill<z.infer<typeof createSocialPostInputSchema>
         { ...input, locationId: ctx.locationId }
       );
       return { ok: true, data: result };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };

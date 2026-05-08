@@ -16,7 +16,9 @@ import { cn } from "@/lib/utils";
 import { useAppState } from "@/context/AppStateContext";
 import { JsonOverrideEditor } from "@/components/snapshots/json-override-editor";
 import { DiffViewer, type DiffItem } from "@/components/snapshots/diff-viewer";
+import { DeployPreviewModal } from "@/components/snapshots/deploy-preview-modal";
 import { useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 
 type SnapshotDetail = {
   name: string;
@@ -65,6 +67,7 @@ export default function SnapshotDetailPage({ params }: { params: Promise<{ id: s
   const [deployResult, setDeployResult] = useState<DeployResult | null>(null);
   const [deployError, setDeployError] = useState<string | null>(null);
   const [diffError, setDiffError] = useState<string | null>(null);
+  const [showDeployPreview, setShowDeployPreview] = useState(false);
   const localized = (path: string) => `/${locale}${path}`;
 
   const fetchSnapshot = useCallback(() => {
@@ -108,11 +111,13 @@ export default function SnapshotDetailPage({ params }: { params: Promise<{ id: s
     }
   }, [id, action, diffs, snapshot]);
 
-  async function handleDeploy() {
-    if (!confirm(`¿Estás seguro de que deseas desplegar '${snapshot?.name}' en GHL? Esta acción creará campos, tags y pipelines reales.`)) {
-      return;
-    }
+  /** Abre el modal de preview que carga el diff automáticamente. */
+  function handleDeploy() {
+    setShowDeployPreview(true);
+  }
 
+  /** Ejecuta el deploy real (llamado desde el modal tras confirmar). */
+  async function executeDeploy() {
     setDeployLoading(true);
     setDeployResult(null);
     setDeployError(null);
@@ -120,16 +125,25 @@ export default function SnapshotDetailPage({ params }: { params: Promise<{ id: s
       const res = await fetch("/api/snapshots/deploy", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ snapshotId: id, confirmed: true })
+        body: JSON.stringify({ snapshotId: id, confirmed: true }),
       });
       const data = await res.json();
       if (res.ok) {
-        setDeployResult(data.result as DeployResult);
+        const result = data.result as DeployResult;
+        setDeployResult(result);
+        setShowDeployPreview(false);
+        const appliedCount = Array.isArray(result.applied) ? result.applied.length : 0;
+        const manualCount = Array.isArray(result.manualRequired) ? result.manualRequired.length : 0;
+        toast.success(`Deploy aplicado: ${appliedCount} ítems`, {
+          description: manualCount > 0 ? `${manualCount} requieren configuración manual en GHL` : undefined,
+        });
       } else {
         throw new Error(data.error || "Error en el despliegue");
       }
     } catch (err: unknown) {
-      setDeployError(err instanceof Error ? err.message : "Error desconocido en el despliegue");
+      const message = err instanceof Error ? err.message : "Error desconocido en el despliegue";
+      setDeployError(message);
+      toast.error("Deploy falló", { description: message.slice(0, 160) });
     } finally {
       setDeployLoading(false);
     }
@@ -545,6 +559,16 @@ export default function SnapshotDetailPage({ params }: { params: Promise<{ id: s
           </Tabs>
         )}
       </div>
+
+      {/* Modal de preview pre-deploy con diff automático */}
+      <DeployPreviewModal
+        open={showDeployPreview}
+        onOpenChange={setShowDeployPreview}
+        snapshotId={id}
+        snapshotName={snapshot.name}
+        onConfirm={executeDeploy}
+        deploying={deployLoading}
+      />
     </main>
   );
 }

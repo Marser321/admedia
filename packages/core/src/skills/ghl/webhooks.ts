@@ -37,8 +37,9 @@ export const listWebhooks: Skill<ListWebhooksInput, any> = {
         locationId: ctx.locationId,
       });
       return { ok: true, data };
-    } catch (err: any) {
-      return { ok: false, error: `Error al listar webhooks: ${err.message}` };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: `Error al listar webhooks: ${message}` };
     }
   },
 };
@@ -71,8 +72,9 @@ export const createWebhook: Skill<CreateWebhookInput, any> = {
         locationId: ctx.locationId,
       });
       return { ok: true, data };
-    } catch (err: any) {
-      return { ok: false, error: `Error al crear webhook: ${err.message}` };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: `Error al crear webhook: ${message}` };
     }
   },
 };
@@ -98,8 +100,9 @@ export const deleteWebhook: Skill<DeleteWebhookInput, any> = {
     try {
       const data = await ghl.request("DELETE", `/custom-webhooks/${input.webhookId}`);
       return { ok: true, data };
-    } catch (err: any) {
-      return { ok: false, error: `Error al eliminar webhook: ${err.message}` };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: `Error al eliminar webhook: ${message}` };
     }
   },
 };

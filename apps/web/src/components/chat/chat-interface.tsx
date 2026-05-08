@@ -18,6 +18,33 @@ import { TutorialCard } from "./TutorialCard";
 import { TutorInsightCard } from "./TutorInsightCard";
 import { useAppState } from "@/context/AppStateContext";
 import { ActionLogConsole, ActionLog } from "./ActionLogConsole";
+import { toast } from "sonner";
+
+/**
+ * Detecta si una respuesta del agente representa un error operativo.
+ * Si match → dispara toast.error visible.
+ * El mensaje original sigue en el historial para auditoría.
+ */
+function detectAndToastError(reply: string): void {
+  if (!reply) return;
+  const trimmed = reply.trim();
+  const errorPatterns = [
+    /^❌/,
+    /^⚠️/,
+    /^🚫/,
+    /^(error|fallo|ghl error|gemini error|skill error)/i,
+    /\bstatus:\s*5\d\d\b/i,
+    /\bGHL 4\d\d\b/i,
+    /\b(401|403|404|429|500|502|503|504)\b\s*[—:-]/,
+  ];
+  if (errorPatterns.some((rx) => rx.test(trimmed))) {
+    const summary = trimmed.length > 140 ? trimmed.slice(0, 140) + "…" : trimmed;
+    toast.error(summary, {
+      description: "Mensaje completo en el chat. Revisá Action Logs si querés más contexto.",
+      duration: 8000,
+    });
+  }
+}
 
 type Message = {
   role: "user" | "assistant";
@@ -136,19 +163,28 @@ export function ChatInterface() {
               if (data.error) {
                 throw new Error(data.error);
               }
-            } catch (e: any) {
-              if (e.message?.includes("Error")) throw e;
+            } catch (e: unknown) {
+              const message = e instanceof Error ? e.message : String(e);
+              if (message.includes("Error")) throw e;
               // JSON parse error en chunks parciales es normal a veces con SSE crudo, ignorar
             }
           }
         }
       }
-    } catch (error: any) {
+
+      // Stream completo: detectar si la respuesta accumulated indica un error de skill / GHL
+      detectAndToastError(accumulatedContent);
+    } catch (error: unknown) {
+      const errMessage = error instanceof Error ? error.message : "No pude procesar tu solicitud.";
+      toast.error("Error del agente", {
+        description: errMessage.slice(0, 160),
+        duration: 8000,
+      });
       setMessages((prev) => [
         ...prev,
-        { 
-          role: "assistant", 
-          content: `⚠️ **Error del Sistema:** ${error.message || "No pude procesar tu solicitud."}\n\nHe registrado los detalles en los logs para auditoría.` 
+        {
+          role: "assistant",
+          content: `⚠️ **Error del Sistema:** ${errMessage}\n\nHe registrado los detalles en los logs para auditoría.`,
         },
       ]);
     } finally {
@@ -203,8 +239,10 @@ export function ChatInterface() {
           }
         }
       }
-    } catch (error) {
-       console.error("Execute error:", error);
+      detectAndToastError(accumulated);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      toast.error("Error ejecutando blueprint", { description: message.slice(0, 160) });
     } finally {
       setIsLoading(false);
     }

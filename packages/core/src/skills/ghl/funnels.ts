@@ -52,8 +52,9 @@ export const listFunnels: Skill<z.infer<typeof listFunnelsInputSchema>, { funnel
         { locationId: ctx.locationId, limit: input.limit }
       );
       return { ok: true, data: { funnels: result.funnels || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -75,8 +76,9 @@ export const listFunnelPages: Skill<z.infer<typeof listFunnelPagesInputSchema>, 
         { locationId: ctx.locationId }
       );
       return { ok: true, data: { pages: result.pages || [] } };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };
@@ -95,8 +97,9 @@ export const getLinks: Skill<z.infer<typeof getLinksInputSchema>, any> = {
         locationId: ctx.locationId,
       });
       return { ok: true, data };
-    } catch (err: any) {
-      return { ok: false, error: err.message };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: message };
     }
   },
 };

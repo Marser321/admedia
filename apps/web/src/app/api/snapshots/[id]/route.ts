@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import { getAuthedSession, handleAuthError, AuthError } from "@/lib/auth-guard";
 import { loadSnapshotById, isCustomId } from "@/lib/snapshot-loader";
 import { requireConfirmedJson } from "@/lib/confirmation";
+import { logger } from "@/lib/logger";
 
 export async function GET(
   _request: Request,
@@ -48,7 +49,7 @@ export async function GET(
       return handleAuthError(error);
     }
     const message = error instanceof Error ? error.message : String(error);
-    console.error("GET /api/snapshots/[id] error:", message);
+    logger.error({ err: message }, "GET /api/snapshots/[id] error");
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
@@ -96,7 +97,7 @@ export async function DELETE(
       return handleAuthError(error);
     }
     const message = error instanceof Error ? error.message : String(error);
-    console.error("DELETE /api/snapshots/[id] error:", message);
+    logger.error({ err: message }, "DELETE /api/snapshots/[id] error");
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

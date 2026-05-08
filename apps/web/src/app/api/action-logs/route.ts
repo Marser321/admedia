@@ -8,13 +8,13 @@
  */
 
 import { NextResponse } from "next/server";
+import { logger } from "@/lib/logger";
 import { db } from "@/lib/db";
 import { actionLogs } from "@/lib/db/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import {
   getAuthedSession,
   getEffectiveLocationId,
-  validateLocationOwnership,
   handleAuthError,
 } from "@/lib/auth-guard";
 
@@ -31,10 +31,10 @@ export async function GET(req: Request) {
       where: effectiveLocationId ? eq(actionLogs.locationId, effectiveLocationId) : undefined,
       orderBy: desc(actionLogs.createdAt),
       limit: limit,
-    });
+    }) as Array<typeof actionLogs.$inferSelect>;
 
     // Parse JSON fields
-    const parsed = logs.map((l: any) => ({
+    const parsed = logs.map((l) => ({
       ...l,
       params: l.params ? JSON.parse(l.params) : null,
       result: l.result ? JSON.parse(l.result) : null,
@@ -45,7 +45,7 @@ export async function GET(req: Request) {
     if (error && typeof error === "object" && "statusCode" in error) {
       return handleAuthError(error);
     }
-    console.error("GET /api/action-logs error:", error);
+    logger.error({ err: error instanceof Error ? error.message : String(error) }, "GET /api/action-logs error");
     const message = error instanceof Error ? error.message : String(error);
     return NextResponse.json({ logs: [], error: message }, { status: 500 });
   }
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
     if (error && typeof error === "object" && "statusCode" in error) {
       return handleAuthError(error);
     }
-    console.error("POST /api/action-logs error:", error);
+    logger.error({ err: error instanceof Error ? error.message : String(error) }, "POST /api/action-logs error");
     const message = error instanceof Error ? error.message : String(error);
     return NextResponse.json({ error: message }, { status: 500 });
   }

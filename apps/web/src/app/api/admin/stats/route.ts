@@ -3,6 +3,9 @@ import { db } from "@/lib/db";
 import { conversations, lessons, actionLogs } from "@/lib/db/schema";
 import { count, eq, sql, desc } from "drizzle-orm";
 import { getAuthedSession, handleAuthError, AuthError } from "@/lib/auth-guard";
+import { queryAll, queryFirst } from "@/lib/db/query-helpers";
+
+type CountRow = { value: number | bigint | string | null };
 
 export async function GET(_req: Request) {
   try {
@@ -23,13 +26,13 @@ export async function GET(_req: Request) {
       lessonsRejectedRes,
       recentConvs
     ] = await Promise.all([
-      db.select({ value: count() }).from(conversations).get(),
-      db.select({ value: sql`count(distinct ${conversations.locationId})` }).from(conversations).get(),
-      db.select({ value: count() }).from(actionLogs).get(),
-      db.select({ value: count() }).from(lessons).where(eq(lessons.status, "pending")).get(),
-      db.select({ value: count() }).from(lessons).where(eq(lessons.status, "approved")).get(),
-      db.select({ value: count() }).from(lessons).where(eq(lessons.status, "rejected")).get(),
-      db
+      queryFirst<CountRow>(db.select({ value: count() }).from(conversations)),
+      queryFirst<CountRow>(db.select({ value: sql`count(distinct ${conversations.locationId})` }).from(conversations)),
+      queryFirst<CountRow>(db.select({ value: count() }).from(actionLogs)),
+      queryFirst<CountRow>(db.select({ value: count() }).from(lessons).where(eq(lessons.status, "pending"))),
+      queryFirst<CountRow>(db.select({ value: count() }).from(lessons).where(eq(lessons.status, "approved"))),
+      queryFirst<CountRow>(db.select({ value: count() }).from(lessons).where(eq(lessons.status, "rejected"))),
+      queryAll(db
         .select({
           id: conversations.id,
           title: conversations.title,
@@ -39,7 +42,7 @@ export async function GET(_req: Request) {
         .from(conversations)
         .orderBy(desc(conversations.createdAt))
         .limit(10)
-        .all(),
+      ),
     ]);
 
     const totalLocations = Number(locationCountRes?.value ?? 0);

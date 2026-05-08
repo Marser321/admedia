@@ -17,6 +17,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { Skill, SessionContext, SkillDeps } from "../types.js";
 import type { GhlClient } from "../../ghl/client.js";
+import { logger } from "../../logger.js";
 
 // ─── Schemas ───────────────────────────────────────────────────────
 
@@ -371,7 +372,7 @@ async function rollbackDeploy(
       }
     } catch {
       // Rollback failure is non-fatal — log and continue
-      console.warn(`   ⚠️ No se pudo hacer rollback de ${step.type}: ${step.name}`);
+      logger.warn({ stepType: step.type, stepName: step.name }, "No se pudo hacer rollback");
     }
   }
 }
@@ -506,12 +507,15 @@ export const deploySnapshot: Skill = {
     }
 
     // 3. Ejecutar deploy real
-    console.log(`   📦 Deploying snapshot "${snapshot.name}" v${snapshot.version} → ${ctx.locationId}`);
+    logger.info(
+      { snapshotName: snapshot.name, version: snapshot.version, locationId: ctx.locationId },
+      "Deploying snapshot",
+    );
     const result = await executeSnapshotDeploy(snapshot, ghl, ctx.locationId);
 
     // 4. Si hubo fallos y hay recursos aplicados, ofrecer rollback info
     if (result.status === "partial_failure") {
-      console.warn(`   ⚠️ Deploy parcial: ${result.summary}`);
+      logger.warn({ summary: result.summary }, "Deploy parcial");
     }
 
     // 5. Retornar resultado con separación auto/manual

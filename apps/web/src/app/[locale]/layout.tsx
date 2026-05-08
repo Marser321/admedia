@@ -8,6 +8,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "sonner";
 
 const montserrat = Montserrat({
   variable: "--font-sans",
@@ -60,15 +61,16 @@ async function LocalizedLayout({
                 <Sidebar />
                 <div className="flex-1 flex flex-col h-screen overflow-hidden relative">
                   <Topbar />
-                  {/* 
-                    Main content area: overflow-y-auto allows pages like Settings, 
-                    Snapshots, Brain etc. to scroll freely. The Chat page manages its 
+                  {/*
+                    Main content area: overflow-y-auto allows pages like Settings,
+                    Snapshots, Brain etc. to scroll freely. The Chat page manages its
                     own internal overflow-hidden to keep input anchored.
                   */}
                   <main id="main-content" className="flex-1 overflow-y-auto flex flex-col relative" tabIndex={-1}>
                     {children}
                   </main>
                 </div>
+                <Toaster position="top-right" richColors closeButton />
               </AppStateProvider>
             </ThemeProvider>
           </NextIntlClientProvider>

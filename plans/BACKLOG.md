@@ -21,6 +21,22 @@
 
 ---
 
+## 🚀 PRIORIDAD MAX — Lanzamiento interno (PHASE-33)
+
+> Decidido 2026-05-08: la app es **herramienta interna**, no producto público. Solo hay que cerrar 4 microtareas (~6h) para que el equipo pueda usarla.
+
+| ID | Phase | L | Status | Owner | Dependencias | ETA | Descripción corta |
+|---|---|---|---|---|---|---|---|
+| T-33.1 | 33 | L1 | todo | — | ninguna | 30-60 min | Selector de cliente activo en sidebar (switch rápido). |
+| T-33.2 | 33 | L2 | todo | — | ninguna | 1-2h | Diff pre-deploy visible automático en modal. |
+| T-33.3 | 33 | L1 | todo | — | ninguna | 45 min | Toast de errores en chat (sonner). |
+| T-33.4 | 33 | L2 | todo | — | ninguna | 1-2h | Dashboard `/admin/deployments` con tabla auditable. |
+| T-33.5 | 33 | humano | todo | Mario | T-33.1 a T-33.4 | 30 min | Smoke playbook 10/10 + comunicación al equipo. |
+
+**Total**: ~6 horas. Camino: T-33.1 + T-33.3 (paralelo) → T-33.2 → T-33.4 → T-33.5.
+
+---
+
 ## 🔥 Prioridad CRÍTICA (bloquean producción)
 
 | ID | Phase | L | Status | Owner | Dependencias | ETA | Descripción corta |
@@ -169,6 +185,44 @@
 | T-27.5 | 27 | L1 | todo | — | T-27.3 | 1h | Contrast audit con Lighthouse. |
 | T-27.6 | 27 | L2 | todo | — | T-27.4 | 30 min | Focus styles consistentes en globals.css. |
 
+### Fase 29 — Technical Debt Resolution (post-audit Opus)
+
+> 🟢 **ACTIVA** — resuelve la deuda técnica oculta de PHASE-19 a PHASE-25.
+> Renombrada de PHASE-28 (conflicto con Codex's analytics dashboard).
+
+| ID | Phase | L | Status | Owner | Dependencias | ETA | Descripción corta |
+|---|---|---|---|---|---|---|---|
+| T-29.12 | 29 | L1 | todo | — | ninguna | 15 min | Validar pino+pino-pretty en deps. **Empezar primero**. |
+| T-29.1 | 29 | L1 | todo | — | T-29.12 | 1h | Cleanup ~30 console.X residuales no críticos. |
+| T-29.10 | 29 | L1 | todo | — | ninguna | 1h | Resolver 3 TODOs en scaffolder.ts. |
+| T-29.2 | 29 | L1 | todo | — | ninguna | 1.5h | Eliminar ~25 `any` no críticos. |
+| T-29.11 | 29 | L2 | todo | — | ninguna | 2h | Tests E2E de close-detector con 6 fixtures. |
+| T-29.3 | 29 | L2 | todo | — | ninguna | 2h | Middleware que popula `request_metric` automáticamente. |
+| T-29.4 | 29 | L2 | todo | — | T-29.3 | 3h | UI `/admin/metrics` (p50/p95/p99 + gráfico throughput). |
+| T-29.6 | 29 | L2 | todo | — | ninguna | 2.5h | UI `/admin/skill-gaps` visual (hoy JSON raw). |
+| T-29.7 | 29 | L2 | todo | — | ninguna | 2h | `/brain` sección auto-extraídas + feedback. |
+| T-29.5 | 29 | L2 | todo | — | ninguna | 3h | UI `/admin/learning-pipeline` (review + diff + rollback). |
+| T-29.8 | 29 | L2 | todo | — | ninguna | 3h | Split `snapshots/[id]/edit/page.tsx` (856→200 líneas). |
+| T-29.9 | 29 | L1 | todo | — | ninguna | 4h | Split otros 7 componentes >200 líneas. |
+
+> **Nota**: los archivos referencian las microtareas como `T-28.X` adentro del doc — al delegar, ajustar a `T-29.X` o usar el ID del doc.
+
+### Fases 30/31/32 — Operativas (no programación)
+
+> Estas 3 fases son **playbooks ejecutables**, no microtareas de código (excepto T-32.1 a T-32.6 — automatizaciones del onboarding).
+
+| ID | Phase | L | Status | Owner | Dependencias | ETA | Descripción corta |
+|---|---|---|---|---|---|---|---|
+| **T-30.x** | 30 | humano+L1 | todo | Mario | PHASE-22/23/29 | 8-10h | Production Go-Live checklist (13 pasos ordenados). |
+| **T-31.x** | 31 | humano | viva | Mario | PHASE-30 | — | Runbook de incidentes (12 playbooks por síntoma). |
+| **T-32.A** | 32 | humano | todo | Mario | PHASE-30 | 30 min/cliente | Playbook manual de onboarding cliente. |
+| T-32.1 | 32 | L1 | todo | — | ninguna | 1.5h | Email templates en `docs/customers/email-templates/`. |
+| T-32.3 | 32 | L2 | todo | — | T-32.1 | 4h | Wizard `/welcome` post-OAuth (4 pasos). |
+| T-32.6 | 32 | L1 | todo | — | T-32.3 | 1h | Tutorial inline en chat para clientes nuevos. |
+| T-32.4 | 32 | L1 | todo | — | T-32.3 | 1.5h | Snapshot pre-seleccionado por rubro en wizard. |
+| T-32.2 | 32 | L2 | todo | — | T-32.1 | 3h | Cron de follow-up automático (30min, 24h, 7d). |
+| T-32.5 | 32 | L2 | todo | — | T-32.2 | 2.5h | UI `/admin/onboarding` con pipeline visual. |
+
 ---
 
 ## 📊 Vista por nivel
@@ -188,8 +242,11 @@ Tareas mecánicas, sin decisiones arquitectónicas. Tomá una de estas:
 - T-25.5, T-25.6 (Sentry + console.log cleanup)
 - T-26.2, T-26.5 (webhook schema + retry cron)
 - T-27.2, T-27.4, T-27.5 (i18n traducción + a11y + contrast)
+- T-29.1, T-29.2, T-29.10, T-29.12 (cleanup deuda técnica)
+- T-29.9 (split componentes — repetitivo pero alto volumen)
+- T-32.1, T-32.4, T-32.6 (templates + wizard refinements + tutorial inline)
 
-**Total L1 disponible**: 30 tareas, ~21-25 horas en total.
+**Total L1 disponible**: 38 tareas, ~32-37 horas en total.
 
 ### Si sos L2 (Sonnet completo)
 
@@ -206,8 +263,10 @@ Lógica de negocio acotada. Tomá una de estas:
 - T-25.1, T-25.2, T-25.3, T-25.4 (Pino + reqId + métricas + cache)
 - T-26.1, T-26.3, T-26.4, T-26.6 (webhook receiver + dispatcher + handlers + UI)
 - T-27.1, T-27.3, T-27.6 (i18n + dark mode + focus styles)
+- T-29.3, T-29.4, T-29.5, T-29.6, T-29.7, T-29.8, T-29.11 (deuda técnica L2)
+- T-32.2, T-32.3, T-32.5 (cron follow-up + wizard /welcome + admin onboarding)
 
-**Total L2 disponible**: 30 tareas, ~64-72 horas en total.
+**Total L2 disponible**: 40 tareas, ~80-90 horas en total.
 
 ### Si sos L3 (Opus)
 
@@ -275,6 +334,27 @@ Bloqueante para onboardear clientes que no son AD Media interno:
 5. T-24.6 ADRs
 
 **Tiempo total**: ~6 horas. Bajo riesgo, alto valor de escalado.
+
+### Ruta "Go-Live a Producción"
+
+Para el día que Mario decida abrir clientes externos:
+
+1. **PHASE-29 cerrada** (deuda técnica resuelta) — ~25h L1/L2.
+2. **PHASE-30 ejecutada** (provisioning + deploy + smoke) — ~8-10h humano + L1.
+3. **PHASE-31 leído** (incident runbook impreso/accesible) — ~30 min lectura.
+4. **PHASE-32 Parte A ejecutada** con 1 cliente piloto — ~30 min.
+
+**Tiempo total al primer cliente externo**: ~35h. Dispersable en 1 semana.
+
+### Ruta "Self-service onboarding"
+
+Para escalar a 10+ clientes/mes sin saturar a Mario:
+
+1. PHASE-32 Parte B completa (T-32.1 a T-32.6) — ~13.5h L1/L2.
+2. T-25.5 Sentry para detectar errores temprano — 1h.
+3. T-22.4 uptime monitoring activo — 30 min.
+
+**Tiempo total**: ~15h. Después de esto: cliente desde click email a CRM operativo en < 15 min sin Mario.
 
 ---
 

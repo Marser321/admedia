@@ -14,11 +14,11 @@
  * devuelve 503 y el frontend usa su smart fallback.
  */
 
-import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { conversations, messages, actionLogs, users, skillSuggestions } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { getAuthedSession, handleAuthError } from "@/lib/auth-guard";
 import {
   createWebRuntime,
   isCoreAvailable,
@@ -64,9 +64,11 @@ function getSkillSuggestion(result: unknown): SkillSuggestionPayload | null {
 export async function POST(req: Request) {
   const start = Date.now();
   const requestId = req.headers.get("x-request-id") || crypto.randomUUID();
-  const session = await auth();
-  if (!session?.user) {
-    return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+  let session;
+  try {
+    session = await getAuthedSession();
+  } catch (error) {
+    return handleAuthError(error);
   }
 
   const { content: rawContent, conversationId, proposal, agentId } = await req.json();
@@ -82,14 +84,16 @@ export async function POST(req: Request) {
 
   // Fetch user GHL settings from DB
   const userRecord = await db.query.users.findFirst({
-    where: eq(users.id, session.user.id),
+    where: eq(users.id, session.userId),
   });
 
   const { getValidGhlAccessToken } = await import("@/lib/ghl-token-manager");
-  const { accessToken: userGhlKey, scopes } = await getValidGhlAccessToken(session.user.id);
+  const tokenResult = await getValidGhlAccessToken(session.userId);
+  const userGhlKey = tokenResult.accessToken || process.env.GHL_API_KEY || null;
+  const scopes = tokenResult.scopes;
   
-  const role = (session.user.role || "internal") as "internal" | "client";
-  const locationId = userRecord?.locationId || session.user.locationId || process.env.GHL_LOCATION_ID || "demo-location";
+  const role = session.role;
+  const locationId = userRecord?.locationId || session.locationId || process.env.GHL_LOCATION_ID || "demo-location";
 
   // 1. Obtener o crear conversación
   let convId = conversationId;
@@ -97,7 +101,7 @@ export async function POST(req: Request) {
     const [newConv] = await db
       .insert(conversations)
       .values({
-        userId: session.user.id,
+        userId: session.userId,
         locationId,
         title: content.slice(0, 50) + (content.length > 50 ? "..." : ""),
       })
@@ -124,17 +128,22 @@ export async function POST(req: Request) {
   }
 
   const webSession: WebSessionInfo = {
-    userId: session.user.id,
+    userId: session.userId,
     role,
     locationId,
     ghlApiKey: userGhlKey,
     scopes,
   };
 
-  const log = requestLogger({ reqId: requestId, userId: session.user.id, locationId });
+  const log = requestLogger({ reqId: requestId, userId: session.userId, locationId });
   log.info({ agentId, hasCustomKey: !!userGhlKey }, "Iniciando procesamiento de chat");
   
-  const toolCallsMade: any[] = [];
+  interface ToolCallTrace {
+    name: string;
+    args: unknown;
+    result: unknown;
+  }
+  const toolCallsMade: ToolCallTrace[] = [];
   const onToolCall = async (name: string, args: unknown, result: unknown) => {
     toolCallsMade.push({ name, args, result });
     if (name === "propose_new_skill") {
@@ -150,7 +159,7 @@ export async function POST(req: Request) {
           userRequestExcerpt: suggestion.user_request_excerpt,
           source: "agent_self_reported",
           locationId: locationId,
-          userId: session.user.id
+          userId: session.userId
         });
         log.info({ skillName: suggestion.suggested_name }, "Nueva skill sugerida y guardada en DB.");
       } catch (err: unknown) {
@@ -179,16 +188,15 @@ export async function POST(req: Request) {
       role: true,
       content: true,
     }
-  });
+  }) as Array<Pick<typeof messages.$inferSelect, "role" | "content">>;
 
   // Convert to ChatMessage[] — only include user/assistant messages, skip the last user message (it's the current one)
   const history: ChatMessage[] = historyRows
-    .filter((m: any) => m.role === "user" || m.role === "assistant")
+    .filter((m): m is typeof m & { role: "user" | "assistant" } =>
+      m.role === "user" || m.role === "assistant",
+    )
     .slice(0, -1) // Remove the message we just inserted
-    .map((m: any) => ({
-      role: m.role as "user" | "assistant",
-      content: m.content as string,
-    }));
+    .map((m) => ({ role: m.role, content: m.content }));
 
   // 6. Process with the agent (STREAMING)
   const encoder = new TextEncoder();
@@ -248,7 +256,7 @@ export async function POST(req: Request) {
           method: "POST",
           status: 200, // En stream asumimos 200 si empezó
           durationMs: duration,
-          userId: session.user.id,
+          userId: session.userId,
           locationId
         });
       }
